@@ -348,7 +348,7 @@ function render(){
 }
 window.toggleVisit=id=>{const v=db.visits.find(x=>x.id===id);if(v){v.done=!v.done;save()}};
 window.openSale=id=>{saleTarget=id;const c=db.clients.find(x=>x.id===id);$('saleClientName').textContent=c?c.name:'';$('saleAmount').value='';$('saleModal').classList.add('show');$('saleAmount').focus()};
-$('saveGoal').onclick=()=>{
+if($('saveGoal')) $('saveGoal').onclick=()=>{
  const value=Number($('goalInput').value);
  if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
  db.goal=value;save();alert('Meta mensal atualizada. As metas diária, semanal e quinzenal foram recalculadas.');
