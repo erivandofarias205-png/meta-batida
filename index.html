@@ -1,1 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2a">
+<title>VENDE+ | Organização para vender mais</title>
+<style>
+:root{--navy:#101b2a;--navy2:#17283d;--gold:#e7b84b;--bg:#f3f5f8;--card:#fff;--text:#172033;--muted:#718096;--green:#159765;--line:#e7ebf0;--red:#d94c4c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
+header{background:linear-gradient(135deg,var(--navy),#203954);color:white;padding:22px max(18px,calc((100% - 1120px)/2)) 18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:var(--gold)}.tagline{font-size:12px;color:#cbd5e1;margin-top:3px}.month{font-size:12px;color:#d8e1ec;text-align:right}
+.wrap{max-width:1120px;margin:auto;padding:18px}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:14px;margin-top:17px}
+.hero-card{background:#20364e;border:1px solid #36516e;border-radius:18px;padding:17px}.eyebrow{font-size:11px;letter-spacing:1px;color:#bdc9d8;font-weight:800}.goal-number{font-size:30px;font-weight:850;margin:7px 0}.muted-light{color:#c1ccda;font-size:12px}.progress{height:9px;background:#40566e;border-radius:99px;overflow:hidden;margin:12px 0 8px}.progress>i{display:block;height:100%;background:var(--gold);border-radius:99px;width:0}.hero-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:#dce5ee}.hero-stats b{color:white}.mini-stat{display:flex;flex-direction:column;justify-content:center;gap:5px}.mini-stat strong{font-size:24px}.mini-stat span{font-size:12px;color:#c1ccda}
+nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}nav button,.switch button{border:1px solid var(--line);background:white;color:#536174;border-radius:10px;padding:10px 14px;font-weight:750;white-space:nowrap;cursor:pointer}nav button.active,.switch button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.section-head h2{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}.switch{display:flex;gap:6px}.switch button{padding:8px 11px;font-size:12px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.date-label{font-size:13px;font-weight:800}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;background:var(--navy);color:white}#bulkMode{background:var(--red);color:#fff;border-color:var(--red)}.btn.gold{background:var(--gold);color:#241b08}.btn.light{background:#eef2f6;color:#27364a}.btn.small{padding:8px 10px;font-size:12px}
+.period-goals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.period-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
+.period-card .period-name{font-size:12px;font-weight:850;color:#536174}
+.period-card .period-target{font-size:18px;font-weight:900;margin:5px 0}
+.period-card .period-detail{font-size:11px;color:var(--muted);line-height:1.45}
+.period-track{height:8px;background:#edf0f4;border-radius:99px;overflow:hidden;margin:9px 0 6px}
+.period-track i{display:block;height:100%;background:var(--green);border-radius:99px}
+@media(max-width:850px){.period-goals{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.period-goals{grid-template-columns:1fr 1fr}.period-card{padding:10px}.period-card .period-target{font-size:16px}}
 
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px}
+.client-list{display:grid;gap:10px}.client{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}.client-progress i{display:block;height:100%;background:var(--green)}.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.visit-done{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--green);margin-top:7px}
+.badge{display:inline-block;padding:5px 8px;border-radius:99px;background:#fff5dc;color:#87600c;font-size:10px;font-weight:850}.empty{background:white;border:1px dashed #cbd3dd;border-radius:15px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.panel h3{margin:0 0 12px;font-size:15px}.field{display:grid;gap:5px;margin-bottom:11px}.field label{font-size:12px;font-weight:800;color:#536174}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #dce2e9;border-radius:9px;font:inherit;background:white}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.hidden{display:none!important}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.day{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:105px}.day b{font-size:12px}.day small{display:block;color:var(--muted);margin:5px 0}.day .dot{font-size:11px;color:var(--green);font-weight:800}
+footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
+.modal-back{position:fixed;inset:0;background:#0b1524a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{background:white;border-radius:18px;padding:19px;width:min(430px,100%);box-shadow:0 20px 60px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-head h3{margin:0}.close{border:0;background:#eef1f5;border-radius:8px;padding:7px 10px;cursor:pointer}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}.client{grid-template-columns:1fr}.client-right{text-align:left}.actions{justify-content:flex-start}.top{align-items:flex-start}.goal-number{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">VENDE<span>+</span></div><div class="tagline">Organização para vender mais. Todos os dias.</div></div><div class="month" id="monthLabel"></div></div>
+ <div class="hero">
+  <div class="hero-card"><div class="eyebrow">SUA META DO MÊS</div><div class="goal-number" id="goalValue">R$ 500.000,00</div><div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
+  <div class="hero-card mini-stat"><span>VISITAS REALIZADAS NO MÊS</span><strong id="visitsTotal">0</strong><span><b id="visitsPlanned">0</b> planejadas</span><span>CLIENTES CADASTRADOS</span><strong id="clientsTotal">0</strong></div>
+ </div>
+</header>
+<main class="wrap">
+ <nav>
+  <button data-page="clients">Clientes</button><button class="active" data-page="visits">Visitas</button><button data-page="goals">Metas</button><button data-page="reports">Relatórios</button>
+ </nav>
+ <section id="page-visits">
+  <div class="section-head"><div><h2>Minha programação</h2><div class="sub">Sua rotina organizada para transformar visitas em vendas.</div></div></div>
+  <div class="panel" style="margin-top:12px"><h3>Desempenho das metas</h3><div class="sub">Acompanhe o realizado e o percentual alcançado em cada período.</div><div id="visitPeriodGoals" class="period-goals"></div></div>
+  <div class="toolbar"><div class="switch" id="visitViewModes"><button class="active" data-view="day">Dia</button><button data-view="week">Semana</button><button data-view="fortnight">Quinzena</button><button data-view="month">Mês</button></div><input type="date" id="selectedDate" style="padding:9px;border:1px solid var(--line);border-radius:9px"></div>
+  <div id="dayView"><div class="cards" style="margin-bottom:13px"><div class="stat"><span>Visitas programadas</span><strong id="dayPlanned">0</strong></div><div class="stat"><span>Visitas concluídas</span><strong id="dayDone">0</strong></div><div class="stat"><span>Faltam hoje</span><strong id="dayLeft">0</strong></div></div><div class="client-list" id="todayList"></div></div>
+  <div id="weekView" class="hidden"><div class="week-grid" id="weekGrid"></div></div><div id="fortnightView" class="hidden"><div class="client-list" id="fortnightList"></div></div><div id="monthView" class="hidden"><div class="week-grid" id="monthGrid"></div></div>
+  <div class="panel"><h3>Adicionar visita à programação</h3><div class="form-grid"><div class="field"><label>Cliente</label><select id="visitClient"></select></div><div class="field"><label>Data da visita</label><input type="date" id="visitDate"></div></div><button class="btn" id="addVisit">+ Programar visita</button></div>
+ </section>
+ <section id="page-clients" class="hidden">
+  <div class="section-head"><div><h2>Minha carteira de clientes</h2><div class="sub">Organize sua carteira por cidade e acompanhe cada oportunidade.</div></div><button class="btn gold" id="newClientBtn">+ Cliente</button></div>
+  <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
+  <div class="panel" id="cityManager"><h3>1. Cadastre suas cidades</h3><p class="sub">As cidades cadastradas aqui serão as únicas disponíveis na ficha dos clientes.</p><div class="form-grid"><div class="field"><label>Nome da cidade</label><input id="newCityName" placeholder="Ex.: Acaraú"></div><div class="field" style="align-self:end"><button class="btn" id="addCity">+ Cadastrar cidade</button></div></div><div id="registeredCities" class="switch" style="flex-wrap:wrap"></div></div><div class="client-list" id="clientList"></div>
+  <div class="panel" id="clientForm"><h3>2. Cadastro de clientes</h3><div class="switch" style="margin-bottom:12px"><button class="active" id="singleMode">Cadastro individual</button><button id="bulkMode">Cadastro em lote</button></div>
+<div id="singleForm"><div class="form-grid">
+<div class="field"><label>Nome do cliente</label><input id="cName" placeholder="Ex.: Material Silva"></div>
+<div class="field"><label>Cidade cadastrada</label><select id="cCity"><option value="">Cadastre e selecione uma cidade</option></select></div>
+<div class="field"><label>Periodicidade das visitas</label><select id="cCadence"><option value="">Escolha a frequência</option><option value="daily">Diária</option><option value="weekly">Semanal</option><option value="fortnightly">Quinzenal</option><option value="monthly">Mensal</option></select></div>
+<div class="field"><label>Dia preferencial da visita</label><select id="cWeekday"><option value="">Escolha o dia</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select></div>
+<div class="field"><label>Início do planejamento</label><input id="cStartDate" type="date"></div></div>
+<div class="panel" id="goalStep" style="background:#fff8e8;border:1px solid #e7b84b"><h3 style="color:#9a6810">3. Defina a meta mensal inicial</h3><p class="sub">Preencha primeiro nome, cidade, frequência e dia da visita. Depois a meta será liberada.</p><div class="field"><label>Meta mensal deste cliente (R$)</label><input id="cGoal" type="number" min="0" placeholder="10000" disabled></div></div>
+<button class="btn" id="saveClient" disabled>Salvar cliente e programar visitas</button></div>
+<div id="bulkForm" class="hidden"><div class="field"><label>Cadastre vários clientes de uma vez</label><textarea id="bulkClients" rows="6" placeholder="Nome;Cidade cadastrada;Meta;Periodicidade;Dia da semana&#10;Material Silva;Acaraú;10000;semanal;segunda-feira&#10;Depósito Central;Cruz;15000;quinzenal;quarta-feira"></textarea></div><p class="sub">Use apenas cidades já cadastradas. Periodicidade: semanal, quinzenal ou mensal. Uma linha por cliente.</p><button class="btn" id="importBulk">Importar clientes</button></div></div></section>
+
+ <section id="page-goals" class="hidden">
+  <div class="section-head"><div><h2>Metas de vendas</h2><div class="sub">Acompanhe o objetivo mensal e os marcos diário, semanal e quinzenal.</div></div></div>
+  <div class="panel">
+   <h3>Meta mensal geral</h3>
+   <div class="form-grid" style="align-items:end">
+    <div class="field"><label>Quanto você quer vender no mês? (R$)</label><input id="goalInput" type="number" min="0" step="0.01" placeholder="Ex.: 20000"></div>
+    <div><button class="btn" id="saveGoal" type="button">Salvar meta mensal</button></div>
+   </div>
+   <p class="sub">As metas dos outros períodos são calculadas automaticamente a partir da meta mensal.</p>
+  </div>
+  <div class="cards" id="periodGoalCards"></div>
+  <div class="panel"><h3>Metas individuais por cliente</h3><div class="sub">Registre uma venda no botão “+ Venda” do cliente. O resultado mensal é atualizado automaticamente.</div><div class="client-list" id="goalClients"></div></div>
+ </section>
+ <section id="page-reports" class="hidden">
+ <div class="section-head"><div><h2>Relatórios mensais</h2><div class="sub">Acompanhe sua evolução desde o primeiro mês cadastrado e descubra onde melhorar.</div></div></div>
+ <div class="toolbar"><div class="date-label" id="reportPeriodLabel">Período analisado</div><select id="reportMonth" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:155px"></select></div>
+ <div class="cards"><div class="stat"><span>Total vendido no mês</span><strong id="reportSold">R$ 0</strong></div><div class="stat"><span>Visitas concluídas</span><strong id="reportVisits">0</strong></div><div class="stat"><span>Clientes com meta</span><strong id="reportClients">0</strong></div></div>
+ <div class="panel"><h3>Resultado geral da carteira</h3><div class="meta" id="reportGoalText">Meta e resultado do período</div><div class="client-progress" style="height:10px;margin-top:10px"><i id="reportGoalBar"></i></div><div class="meta" id="reportGoalPercent" style="margin-top:7px"></div></div>
+ <div class="panel"><h3>Relatório por cidade</h3><div class="sub">Cada cidade tem sua própria aba. Selecione para ver os clientes e as oportunidades daquele local.</div><div id="reportCityTabs" class="switch" style="flex-wrap:wrap;margin:12px 0"></div><div id="cityReport"></div></div>
+ <div class="panel"><h3>Análise e oportunidades de melhoria</h3><div id="reportInsights"></div></div>
+ </section>
+ <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
+</main>
+<div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:500000}}catch(e){return {clients:[],visits:[],goal:500000}}};
+let db=read(), saleTarget=null;db.cities=Array.isArray(db.cities)?db.cities:[];db.clients.forEach(c=>{if(c.city&&!db.cities.some(x=>x.toLowerCase()===c.city.toLowerCase()))db.cities.push(c.city)});db.clients.forEach(c=>{if(!c.monthGoals)c.monthGoals={};if(!Array.isArray(c.sales))c.sales=[];});
+function save(){localStorage.setItem('vendeMaisData',JSON.stringify(db));render()}
+function monthKey(date=today()){return date.slice(0,7)}
+function goalForMonth(c,key){const entries=Object.entries(c.monthGoals||{}).filter(([k])=>k<=key).sort((a,b)=>a[0].localeCompare(b[0]));if(entries.length)return Number(entries[entries.length-1][1])||0;return Number(c.goal)||0}
+function currentGoal(c){const key=monthKey();if(!c.monthGoals)c.monthGoals={};if(c.monthGoals[key]===undefined)c.monthGoals[key]=goalForMonth(c,key);return Number(c.monthGoals[key])||0}
+function clientMonthSales(c,key=monthKey()){return c.sales.filter(x=>(x.date||'').slice(0,7)===key).reduce((s,x)=>s+x.amount,0)}
+function firstClientMonth(c){const keys=Object.keys(c.monthGoals||{}).sort();return keys[0]||((c.createdAt||today()).slice(0,7))}
+function monthLabel(key){const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1,12).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
+function totalSold(){return db.clients.reduce((s,c)=>s+clientMonthSales(c),0)}
+function allVisits(){return db.visits}
+function scheduleClientVisits(c,startDate=today()){
+ const start=new Date(startDate+'T12:00:00'),weekday=Number(c.weekday),cadence=c.cadence||'monthly';
+ const horizon=new Date(start);horizon.setDate(horizon.getDate()+90);
+ let firstMatch=null,lastMonthlyKey='';
+ for(let d=new Date(start);d<=horizon;d.setDate(d.getDate()+1)){
+  if(cadence==='daily'||d.getDay()===weekday){
+   if(!firstMatch)firstMatch=new Date(d);
+   let include=false;
+   if(cadence==='daily')include=true;
+   else if(cadence==='weekly')include=true;
+   else if(cadence==='fortnightly')include=Math.floor((d-firstMatch)/86400000/7)%2===0;
+   else if(cadence==='monthly'){
+    const monthKeyHere=`${d.getFullYear()}-${d.getMonth()}`;
+    include=monthKeyHere!==lastMonthlyKey;
+    if(include)lastMonthlyKey=monthKeyHere;
+   }
+   if(include){
+    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(!db.visits.some(v=>v.clientId===c.id&&v.date===ds))db.visits.push({id:crypto.randomUUID(),clientId:c.id,date:ds,done:false});
+   }
+  }
+ }
+}
+window.adjustGoal=id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;const value=prompt('Nova meta mensal para '+c.name+' (R$):',currentGoal(c));if(value===null)return;const n=Number(value.replace(',','.'));if(!Number.isFinite(n)||n<0){alert('Informe uma meta válida.');return}c.monthGoals[monthKey()]=n;save()};
+function renderHeader(){
+ const sold=totalSold(),goal=Number(db.goal)||0,pct=goal?sold/goal*100:0,remaining=Math.max(0,goal-sold);
+ $('monthLabel').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
+ $('goalValue').textContent=money(goal);$('soldValue').textContent=money(sold);$('percentValue').textContent=pct.toFixed(0)+'%';$('goalBar').style.width=Math.min(100,pct)+'%';$('remainingValue').textContent=money(remaining);
+ const days=Math.max(1,Math.ceil((new Date(new Date().getFullYear(),new Date().getMonth()+1,0)-new Date())/86400000)+1);
+ $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
+}
+function clientCard(c,visit=null){
+ const goal=currentGoal(c),sold=clientMonthSales(c),p=goal?sold/goal*100:0;
+ return `<article class="client"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · Meta ${money(goal)} · ${esc(({daily:"Diária",weekly:"Semanal",fortnightly:"Quinzenal",monthly:"Mensal"})[c.cadence]||c.frequency+" visitas/mês")} · ${esc(c.weekdayName||"Dia a definir")}</div>${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}<div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong><div class="actions">${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}<button class="btn small" onclick="openSale('${c.id}')">+ Venda</button><button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button></div></div></article>`;
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+let activeVisitView='day';
+function renderVisits(){
+ const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
+ $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
+ $('todayList').innerHTML=items.length?items.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?clientCard(c,v):''}).join(''):'<div class="empty">Nenhuma visita programada para este dia.</div>';
+ $('visitClient').innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.city)}</option>`).join('')||'<option value="">Cadastre um cliente primeiro</option>';
+ const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
+ const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
+ $('weekGrid').innerHTML=weekDates.map(d=>{const ds=d.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds),done=vs.filter(v=>v.done).length;return `<div class="day"><b>${d.toLocaleDateString('pt-BR',{weekday:'short'})}</b><small>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small><div class="dot">${vs.length} visita(s)</div><small>${done} concluída(s)</small></div>`}).join('');
+ const fortnightDates=Array.from({length:14},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return d});
+ const fortnightVisits=fortnightDates.flatMap(d=>db.visits.filter(v=>v.date===d.toISOString().slice(0,10)));
+ $('fortnightList').innerHTML=fortnightVisits.length?fortnightVisits.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?`<div class="client"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · ${new Date(v.date+'T12:00:00').toLocaleDateString('pt-BR')}</div><div class="visit-done">${v.done?'✓ Concluída':'○ Pendente'}</div></div><button class="btn small ${v.done?'light':'gold'}" onclick="toggleVisit('${v.id}')">${v.done?'Desfazer':'Marcar visita'}</button></div>`:''}).join(''):'<div class="empty">Nenhuma visita programada nos próximos 14 dias.</div>';
+ const year=base.getFullYear(),month=base.getMonth(),lastDay=new Date(year,month+1,0).getDate(),monthDays=[];
+ for(let d=1;d<=lastDay;d++){const dt=new Date(year,month,d,12),ds=dt.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds);monthDays.push(`<div class="day"><b>${d}</b><small>${dt.toLocaleDateString('pt-BR',{weekday:'short'})}</small><div class="dot">${vs.length} visita(s)</div></div>`)}
+ $('monthGrid').innerHTML=monthDays.join('');
+ ['day','week','fortnight','month'].forEach(mode=>$(mode+'View').classList.toggle('hidden',activeVisitView!==mode));
+ document.querySelectorAll('#visitViewModes button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===activeVisitView));
+}
+function renderCities(){
+ const current=$('cCity').value;
+ $('cCity').innerHTML='<option value="">Selecione uma cidade cadastrada</option>'+db.cities.slice().sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+ if(db.cities.includes(current))$('cCity').value=current;
+ $('registeredCities').innerHTML=db.cities.length?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join(''):'<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
+}
+function updateClientGate(){
+ const ready=$('cName').value.trim()&&$('cCity').value&&$('cCadence').value&&$('cWeekday').value!==''&&$('cStartDate').value;
+ $('cGoal').disabled=!ready;$('saveClient').disabled=!ready||$('cGoal').value==='';
+ $('goalStep').style.opacity=ready?'1':'.55';
+}
+function renderClients(){
+ const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
+ const cities=[...new Set(db.clients.map(c=>c.city).filter(Boolean))].sort();
+ $('cityFilter').innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option ${city===c?'selected':''}>${esc(c)}</option>`).join('');
+ const list=db.clients.filter(c=>(!q||(c.name+' '+c.city).toLowerCase().includes(q))&&(!city||c.city===city));
+ $('clientList').innerHTML=list.length?list.map(c=>clientCard(c)).join(''):'<div class="empty">Nenhum cliente encontrado. Cadastre as cidades e depois seus clientes.</div>';
+ renderCities();updateClientGate();
+}
+function salesBetween(start,end){
+ return db.clients.reduce((sum,c)=>sum+c.sales.filter(x=>x.date>=start&&x.date<=end).reduce((a,x)=>a+Number(x.amount||0),0),0);
+}
+function periodRanges(date=today()){
+ const d=new Date(date+'T12:00:00'),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
+ const monthStart=`${y}-${String(m+1).padStart(2,'0')}-01`;
+ const monthEnd=`${y}-${String(m+1).padStart(2,'0')}-${String(new Date(y,m+1,0).getDate()).padStart(2,'0')}`;
+ const monday=new Date(d);monday.setDate(d.getDate()-((d.getDay()+6)%7));
+ const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
+ const fmt=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+ const firstHalf=day<=15;
+ const fortnightStart=firstHalf?monthStart:`${y}-${String(m+1).padStart(2,'0')}-16`;
+ const fortnightEnd=firstHalf?`${y}-${String(m+1).padStart(2,'0')}-15`:monthEnd;
+ return {
+  day:[date,date],
+  week:[fmt(monday),fmt(sunday)<date?date:fmt(sunday)],
+  fortnight:[fortnightStart,date<fortnightEnd?date:fortnightEnd],
+  month:[monthStart,date<monthEnd?date:monthEnd]
+ };
+}
+function periodGoalItems(date=today()){
+ const goal=Math.max(0,Number(db.goal)||0),ranges=periodRanges(date);
+ return [
+  {key:'day',label:'Meta diária',target:goal*.05,actual:salesBetween(...ranges.day),note:'5% da meta mensal'},
+  {key:'week',label:'Meta semanal',target:goal*.25,actual:salesBetween(...ranges.week),note:'25% da meta mensal'},
+  {key:'fortnight',label:'Meta quinzenal',target:goal*.50,actual:salesBetween(...ranges.fortnight),note:'50% da meta mensal'},
+  {key:'month',label:'Meta mensal',target:goal,actual:salesBetween(...ranges.month),note:'100% da meta mensal'}
+ ];
+}
+function periodCard(item){
+ const pct=item.target?item.actual/item.target*100:0;
+ return `<div class="period-card"><div class="period-name">${item.label}</div><div class="period-target">${money(item.target)}</div><div class="period-detail">${item.note}</div><div class="period-track"><i style="width:${Math.min(100,pct)}%"></i></div><div class="period-detail"><b>${pct.toFixed(0)}%</b> · ${money(item.actual)} realizado</div><div class="period-detail">Faltam ${money(Math.max(0,item.target-item.actual))}</div></div>`;
+}
+function renderPeriodGoals(){
+ const items=periodGoalItems();
+ const target=$('visitPeriodGoals');
+ if(target)target.innerHTML=items.map(periodCard).join('');
+}
+function renderGoals(){
+ const items=periodGoalItems();
+ $('goalInput').value=db.goal;
+ $('periodGoalCards').innerHTML=items.map(periodCard).join('');
+ $('goalClients').innerHTML=db.clients.length?db.clients.map(c=>clientCard(c)).join(''):'<div class="empty">Cadastre clientes para acompanhar as metas individuais.</div>';
+}
+let selectedReportCity='Todas';
+function renderReports(){
+ const current=monthKey(),firsts=db.clients.map(firstClientMonth).sort(),first=firsts[0]||current;
+ const months=[];let cursor=new Date(first+'-01T12:00:00'),last=new Date(current+'-01T12:00:00');
+ while(cursor<=last){months.push(cursor.getFullYear()+'-'+String(cursor.getMonth()+1).padStart(2,'0'));cursor.setMonth(cursor.getMonth()+1)}
+ if(!months.includes(current))months.push(current);
+ const selector=$('reportMonth'),previous=selector.value;
+ selector.innerHTML=months.map(k=>`<option value="${k}">${monthLabel(k)}</option>`).join('');
+ selector.value=months.includes(previous)?previous:current;
+ const key=selector.value||current;
+ $('reportPeriodLabel').textContent='Período: '+monthLabel(key);
+ const clients=db.clients.filter(c=>firstClientMonth(c)<=key);
+ const sold=clients.reduce((sum,c)=>sum+clientMonthSales(c,key),0);
+ const goal=clients.reduce((sum,c)=>sum+goalForMonth(c,key),0);
+ const visits=db.visits.filter(v=>(v.date||'').slice(0,7)===key);
+ $('reportSold').textContent=money(sold);
+ $('reportVisits').textContent=visits.filter(v=>v.done).length+' / '+visits.length;
+ $('reportClients').textContent=clients.length;
+ $('reportGoalText').textContent='Vendido: '+money(sold)+' de '+money(goal)+' de meta no período';
+ const pct=goal?sold/goal*100:0;
+ $('reportGoalBar').style.width=Math.min(100,pct)+'%';
+ $('reportGoalPercent').textContent=pct.toFixed(0)+'% da meta geral alcançada · '+(goal>sold?'Faltam '+money(goal-sold):'Meta alcançada!');
+ const cities=['Todas',...new Set(clients.map(c=>c.city).filter(Boolean).sort())];
+ if(!cities.includes(selectedReportCity))selectedReportCity='Todas';
+ $('reportCityTabs').innerHTML=cities.map(city=>`<button class="${city===selectedReportCity?'active':''}" data-report-city="${esc(city)}">${esc(city)}</button>`).join('');
+ $('reportCityTabs').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{selectedReportCity=btn.dataset.reportCity;renderReports()});
+ const filtered=selectedReportCity==='Todas'?clients:clients.filter(c=>c.city===selectedReportCity);
+ $('cityReport').innerHTML=filtered.length?filtered.map(c=>{
+   const g=goalForMonth(c,key),v=clientMonthSales(c,key),p=g?v/g*100:0;
+   const status=p>=100?'Meta atingida':p>=70?'Quase lá':p>0?'Precisa acelerar':'Sem vendas no mês';
+   const advice=p>=120?'Excelente resultado. Avalie aumentar a meta no próximo mês.':p>=100?'Meta atingida. Considere um pequeno aumento, se houver potencial.':p>=70?'Está perto da meta. Reforce o contato e busque fechar o valor restante.':p>0?'Resultado abaixo da meta. Revise frequência de visitas, mix de produtos e oportunidades abertas.':'Não houve venda registrada. Priorize uma visita ou contato de recuperação.';
+   return `<div class="client" style="margin-bottom:9px"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · Meta do mês: ${money(g)}</div><div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(v)} vendidos · ${p.toFixed(0)}% atingido · faltam ${money(Math.max(0,g-v))}</div><div class="visit-done">${status}</div><div class="sub" style="margin-top:5px">${advice}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong></div></div>`;
+ }).join(''):'<div class="empty">Não há clientes cadastrados para esta cidade neste mês.</div>';
+ const achieved=filtered.filter(c=>goalForMonth(c,key)>0&&clientMonthSales(c,key)>=goalForMonth(c,key)).length;
+ const below=filtered.filter(c=>goalForMonth(c,key)>0&&clientMonthSales(c,key)<goalForMonth(c,key)).length;
+ const noSales=filtered.filter(c=>clientMonthSales(c,key)===0).length;
+ $('reportInsights').innerHTML=filtered.length?`<div class="cards"><div class="stat"><span>Metas atingidas</span><strong>${achieved}</strong></div><div class="stat"><span>Abaixo da meta</span><strong>${below}</strong></div><div class="stat"><span>Sem vendas</span><strong>${noSales}</strong></div></div><p class="sub" style="margin-top:12px">${below?`Priorize os ${below} cliente(s) que ainda não chegaram a 100%. Confira a recomendação individual no relatório da cidade.`:'Parabéns! Todos os clientes desta seleção atingiram suas metas.'}</p>`:'<div class="sub">Cadastre clientes para começar a receber análises.</div>';
+}
+function render(){renderHeader();renderVisits();renderPeriodGoals();renderClients();renderGoals();renderReports()}
+window.toggleVisit=id=>{const v=db.visits.find(x=>x.id===id);if(v){v.done=!v.done;save()}};
+window.openSale=id=>{saleTarget=id;const c=db.clients.find(x=>x.id===id);$('saleClientName').textContent=c?c.name:'';$('saleAmount').value='';$('saleModal').classList.add('show');$('saleAmount').focus()};
+$('saveGoal').onclick=()=>{
+ const value=Number($('goalInput').value);
+ if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
+ db.goal=value;save();alert('Meta mensal atualizada. As metas diária, semanal e quinzenal foram recalculadas.');
+};
+$('confirmSale').onclick=()=>{const c=db.clients.find(x=>x.id===saleTarget),amount=Number($('saleAmount').value);if(!c||amount<=0){alert('Informe um valor de venda válido.');return}c.sales.push({amount,date:today()});$('saleModal').classList.remove('show');save()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
+
+$('selectedDate').value=today();$('visitDate').value=today();$('cStartDate').value=today();$('selectedDate').onchange=renderVisits;document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});['cName','cCity','cCadence','cWeekday','cStartDate','cGoal'].forEach(id=>$(id).addEventListener('input',updateClientGate));['cCity','cCadence','cWeekday','cStartDate'].forEach(id=>$(id).addEventListener('change',updateClientGate));
+$('addVisit').onclick=()=>{const clientId=$('visitClient').value,date=$('visitDate').value;if(!clientId||!date){alert('Cadastre um cliente e escolha a data.');return}db.visits.push({id:crypto.randomUUID(),clientId,date,done:false});$('selectedDate').value=date;save()};
+$('newClientBtn').onclick=()=>{$('clientForm').scrollIntoView({behavior:'smooth',block:'center'});$('cName').focus()};
+$('saveClient').onclick=()=>{
+ const name=$('cName').value.trim(),city=$('cCity').value,goal=Number($('cGoal').value),cadence=$('cCadence').value,weekday=Number($('cWeekday').value),startDate=$('cStartDate').value;
+ if(!name||!db.cities.includes(city)||!cadence||$('cWeekday').value===''||!startDate||!Number.isFinite(goal)||goal<0){alert('Preencha nome, cidade cadastrada, frequência, dia da visita e meta.');return}
+ const weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday],frequency=cadence==='daily'?30:cadence==='weekly'?4:cadence==='fortnightly'?2:1;
+ const c={id:crypto.randomUUID(),name,city,goal,frequency,cadence,weekday,weekdayName,createdAt:startDate,sales:[],monthGoals:{[monthKey(startDate)]:goal}};
+ db.clients.push(c);scheduleClientVisits(c,startDate);
+ ['cName','cGoal'].forEach(id=>$(id).value='');$('cCity').value='';$('cCadence').value='';$('cWeekday').value='';$('cStartDate').value=today();updateClientGate();save();alert('Cliente cadastrado e visitas programadas!');
+};
+$('addCity').onclick=()=>{const city=$('newCityName').value.trim();if(!city){alert('Digite o nome da cidade.');return}if(db.cities.some(c=>c.toLowerCase()===city.toLowerCase())){alert('Essa cidade já está cadastrada.');return}db.cities.push(city);$('newCityName').value='';save();$('cCity').value=city;updateClientGate()};
+
+$('singleMode').onclick=()=>{$('singleMode').classList.add('active');$('bulkMode').classList.remove('active');$('singleForm').classList.remove('hidden');$('bulkForm').classList.add('hidden')};
+$('bulkMode').onclick=()=>{$('bulkMode').classList.add('active');$('singleMode').classList.remove('active');$('bulkForm').classList.remove('hidden');$('singleForm').classList.add('hidden')};
+$('importBulk').onclick=()=>{
+ const lines=$('bulkClients').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);let added=0,invalid=[];
+ const days={'domingo':0,'segunda':1,'segunda-feira':1,'terça':2,'terca':2,'terça-feira':2,'terca-feira':2,'quarta':3,'quarta-feira':3,'quinta':4,'quinta-feira':4,'sexta':5,'sexta-feira':5,'sábado':6,'sabado':6};
+ const cadences={'diária':'daily','diaria':'daily','daily':'daily','semanal':'weekly','weekly':'weekly','quinzenal':'fortnightly','fortnightly':'fortnightly','mensal':'monthly','monthly':'monthly'};
+ lines.forEach((line,i)=>{
+  const a=line.split(';').map(x=>x.trim());if(a.length<5){invalid.push(i+1);return}
+  const [name,city,g,cadenceText,day]=a,goal=Number(g.replace(',','.')),weekday=days[day.toLowerCase()],cadence=cadences[cadenceText.toLowerCase()];
+  if(!name||!db.cities.some(x=>x.toLowerCase()===city.toLowerCase())||!Number.isFinite(goal)||goal<0||weekday===undefined||!cadence){invalid.push(i+1);return}
+  const savedCity=db.cities.find(x=>x.toLowerCase()===city.toLowerCase()),weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday],frequency=cadence==='daily'?30:cadence==='weekly'?4:cadence==='fortnightly'?2:1;
+  const c={id:crypto.randomUUID(),name,city:savedCity,goal,frequency,cadence,weekday,weekdayName,createdAt:today(),sales:[],monthGoals:{[monthKey()]:goal}};
+  db.clients.push(c);scheduleClientVisits(c);added++;
+ });
+ if(!added){alert('Nenhum cliente importado. Cadastre as cidades primeiro e confira o formato.');return}
+ $('bulkClients').value='';save();alert(added+' cliente(s) importado(s).'+(invalid.length?' Linhas ignoradas: '+invalid.join(', '):''));
+};
+
+render();
+</script>
+</body>
+</html>
