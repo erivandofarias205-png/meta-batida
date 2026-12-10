@@ -60,40 +60,21 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="section-head"><div><h2>Minha carteira de clientes</h2><div class="sub">Organize sua carteira por cidade e acompanhe cada oportunidade.</div></div><button class="btn gold" id="newClientBtn">+ Cliente</button></div>
   <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
   <div class="panel" id="cityManager"><h3>1. Cadastre suas cidades</h3><p class="sub">As cidades cadastradas aqui serão as únicas disponíveis na ficha dos clientes.</p><div class="form-grid"><div class="field"><label>Nome da cidade</label><input id="newCityName" placeholder="Ex.: Acaraú"></div><div class="field" style="align-self:end"><button class="btn" id="addCity">+ Cadastrar cidade</button></div></div><div id="registeredCities" class="switch" style="flex-wrap:wrap"></div></div><div class="client-list" id="clientList"></div>
-  <div class="panel" id="clientForm"><h3>2. Cadastro de clientes</h3><div class="switch" style="margin-bottom:12px"><button class="active" id="singleMode">Cadastro individual</button><button id="bulkMode">Cadastro em lote</button></div>
-<div id="singleForm">
-  <div class="field">
-    <label>Nome fantasia</label>
-    <input id="cName" placeholder="Digite o nome fantasia">
-  </div>
-
-  <button class="btn gold" id="beginClient">
-    + Cadastrar
-  </button>
+  <div class="panel" id="clientForm"><h3>2. Cadastro de clientes</h3>
+    <div class="field">
+  <label>Lista de clientes — um nome por linha</label>
+  <textarea
+    id="bulkClients"
+    rows="10"
+    placeholder="RA CONSTRUÇÕES LTDA&#10;REGINA MEIRE ARAUJO VASCONCELOS&#10;REKANTO SABIA COMERCIO E SERVICOS LTDA&#10;SAMILA RAOENA FONTELLES FREITAS"
+  ></textarea>
 </div>
-<div id="bulkForm" class="hidden"><div class="field"><label>Cadastre vários clientes de uma vez</label><textarea id="bulkClients" rows="6" placeholder="Nome;Cidade cadastrada;Meta;Periodicidade;Dia da semana&#10;Material Silva;Acaraú;10000;semanal;segunda-feira&#10;Depósito Central;Cruz;15000;quinzenal;quarta-feira"></textarea></div><p class="sub">Use apenas cidades já cadastradas. Periodicidade: semanal, quinzenal ou mensal. Uma linha por cliente.</p><button class="btn" id="importBulk">Importar clientes</button></div></div></section>
 
- <section id="page-goals" class="hidden">
-  <div class="section-head"><div><h2>Metas de vendas</h2><div class="sub">Acompanhe o objetivo mensal e os marcos diário, semanal e quinzenal.</div></div></div>
-  <div class="panel">
-   <h3>Meta mensal geral</h3>
-   <div class="form-grid" style="align-items:end">
-    <div class="field"><label>Quanto você quer vender no mês? (R$)</label><input id="goalInput" type="number" min="0" step="0.01" placeholder="Ex.: 20000"></div>
-    <div><button class="btn" id="saveGoal" type="button">Salvar meta mensal</button></div>
-   </div>
-   <p class="sub">As metas dos outros períodos são calculadas automaticamente a partir da meta mensal.</p>
-  </div>
-  <div class="cards" id="periodGoalCards"></div>
-  <div class="panel"><h3>Metas individuais por cliente</h3><div class="sub">Registre uma venda no botão “+ Venda” do cliente. O resultado mensal é atualizado automaticamente.</div><div class="client-list" id="goalClients"></div></div>
- </section>
- <section id="page-reports" class="hidden">
- <div class="section-head"><div><h2>Relatórios mensais</h2><div class="sub">Acompanhe sua evolução desde o primeiro mês cadastrado e descubra onde melhorar.</div></div></div>
- <div class="toolbar"><div class="date-label" id="reportPeriodLabel">Período analisado</div><select id="reportMonth" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:155px"></select></div>
- <div class="cards"><div class="stat"><span>Total vendido no mês</span><strong id="reportSold">R$ 0</strong></div><div class="stat"><span>Visitas concluídas</span><strong id="reportVisits">0</strong></div><div class="stat"><span>Clientes com meta</span><strong id="reportClients">0</strong></div></div>
- <div class="panel"><h3>Resultado geral da carteira</h3><div class="meta" id="reportGoalText">Meta e resultado do período</div><div class="client-progress" style="height:10px;margin-top:10px"><i id="reportGoalBar"></i></div><div class="meta" id="reportGoalPercent" style="margin-top:7px"></div></div>
- <div class="panel"><h3>Relatório por cidade</h3><div class="sub">Cada cidade tem sua própria aba. Selecione para ver os clientes e as oportunidades daquele local.</div><div id="reportCityTabs" class="switch" style="flex-wrap:wrap;margin:12px 0"></div><div id="cityReport"></div></div>
- <div class="panel"><h3>Análise e oportunidades de melhoria</h3><div id="reportInsights"></div></div>
- </section>
+<button class="btn gold" id="importBulk">
+  + Cadastrar todos os clientes
+</button>
+
+</div></section>
  <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
 </main>
 <div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
@@ -108,7 +89,9 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 
     <div class="field">
       <label>Cidade</label>
-      <input id="clientCity" placeholder="Digite a cidade">
+      <select id="clientCity">
+  <option value="">Selecione a cidade</option>
+</select>
     </div>
 
     <div class="field">
@@ -189,22 +172,53 @@ function renderHeader(){
  const days=Math.max(1,Math.ceil((new Date(new Date().getFullYear(),new Date().getMonth()+1,0)-new Date())/86400000)+1);
  $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
 }
+
 function clientCard(c,visit=null){
- const goal=currentGoal(c),sold=clientMonthSales(c),p=goal?sold/goal*100:0;
- return `<article class="client"><div><h3>${esc(c.name)}</h3><div class="meta">
-  Cidade: ${esc(c.city)} · Bairro: ${esc(c.neighborhood||'Não informado')}
-  <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
-  <br>Situação: <b>${c.status==='inactive'?'Inativo':'Ativo'}</b>
-</div>
-${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}<div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong><div class="actions">${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}<button class="btn small" onclick="openSale('${c.id}')">+ Venda</button><button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button></div></div></article>`;
+  const goal=currentGoal(c);
+  const sold=clientMonthSales(c);
+  const p=goal?sold/goal*100:0;
+
+  return `
+    <article class="client">
+      <div>
+        <h3>${esc(c.name)}</h3>
+        <div class="meta">
+          Cidade: ${esc(c.city)} · Bairro: ${esc(c.neighborhood||'Não informado')}
+          <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
+          <br>Situação: <b>${c.status==='inactive'?'Inativo':c.status==='pending'?'Pendente':'Ativo'}</b>
+        </div>
+
+        ${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}
+
+        <div class="client-progress">
+          <i style="width:${Math.min(100,p)}%"></i>
+        </div>
+
+        <div class="meta">
+          ${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}
+        </div>
+      </div>
+
+      <div class="client-right">
+        <strong>${p.toFixed(0)}%</strong>
+        <div class="actions">
+          ${c.status==='pending'?`<button class="btn small gold" onclick="completeClient('${c.id}')">Completar cadastro</button>`:''}
+          ${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}
+          <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
+          <button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button>
+        </div>
+      </div>
+    </article>
+  `;
 }
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 let activeVisitView='day';
 function renderVisits(){
  const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
  $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
  $('todayList').innerHTML=items.length?items.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?clientCard(c,v):''}).join(''):'<div class="empty">Nenhuma visita programada para este dia.</div>';
- $('visitClient').innerHTML=db.clients.filter(c=>c.status!=='inactive').map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.city)}</option>`).join('')||'<option value="">Nenhum cliente ativo cadastrado</option>';
+ $('visitClient').innerHTML=db.clients.filter(c=>c.status==='active').map(c=>'<option value="'+c.id+'">'+esc(c.name)+' — '+esc(c.city)+'</option>').join('')||'<option value="">Nenhum cliente ativo cadastrado</option>';
  const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
  $('weekGrid').innerHTML=weekDates.map(d=>{const ds=d.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds),done=vs.filter(v=>v.done).length;return `<div class="day"><b>${d.toLocaleDateString('pt-BR',{weekday:'short'})}</b><small>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small><div class="dot">${vs.length} visita(s)</div><small>${done} concluída(s)</small></div>`}).join('');
@@ -217,11 +231,25 @@ function renderVisits(){
  ['day','week','fortnight','month'].forEach(mode=>$(mode+'View').classList.toggle('hidden',activeVisitView!==mode));
  document.querySelectorAll('#visitViewModes button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===activeVisitView));
 }
+
 function renderCities(){
   $('registeredCities').innerHTML=db.cities.length
     ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
     :'<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
+
+  const selected=$('clientCity').value;
+
+  $('clientCity').innerHTML=
+    '<option value="">Selecione a cidade</option>'+
+    db.cities.slice().sort().map(c=>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join('');
+
+  if(db.cities.includes(selected)){
+    $('clientCity').value=selected;
+  }
 }
+
 function updateClientGate(){}
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
@@ -329,29 +357,40 @@ $('selectedDate').value=today();
 $('visitDate').value=today();
 $('selectedDate').onchange=renderVisits;
 document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});
-$('addVisit').onclick=()=>{const clientId=$('visitClient').value,date=$('visitDate').value;if(!clientId||!date){alert('Cadastre um cliente e escolha a data.');return}db.visits.push({id:crypto.randomUUID(),clientId,date,done:false});$('selectedDate').value=date;save()};
-$('newClientBtn').onclick=()=>{$('clientForm').scrollIntoView({behavior:'smooth',block:'center'});$('cName').focus()};
+$('addVisit').onclick=()=>{const clientId=$('visitClient').value,date=$('visitDate').value;if(!clientId||!date){alert('Cadastre um cliente e escolha a data.');return}
+const exists=db.visits.some(v=>v.clientId===clientId&&v.date===date);
+
+if(exists){
+  alert('Este cliente já tem uma visita programada para essa data.');
+  return;
+}
+
+db.visits.push({id:crypto.randomUUID(),clientId,date,done:false});
+$('selectedDate').value=date;save()};
+$('newClientBtn').onclick=()=>{
+  $('clientForm').scrollIntoView({behavior:'smooth',block:'center'});
+  $('bulkClients').focus();
+};
 let pendingClientName = '';
+let editingClientId = null;
 
-$('beginClient').onclick = () => {
-  const name = $('cName').value.trim();
+window.completeClient = (id) => {
+  const c = db.clients.find(x => x.id === id);
+  if (!c) return;
 
-  if (!name) {
-    alert('Digite o nome fantasia do cliente.');
-    $('cName').focus();
-    return;
-  }
+  editingClientId = id;
+  pendingClientName = c.name;
 
-  pendingClientName = name;
-
-  $('clientModalName').textContent = 'Cliente: ' + name;
-  $('clientCity').value = '';
-  $('clientNeighborhood').value = '';
-  $('clientWeekday').value = '';
+  $('clientModalName').textContent = 'Cliente: ' + c.name;
+  $('clientCity').value = c.city || '';
+  $('clientNeighborhood').value = c.neighborhood || '';
+  $('clientWeekday').value = c.weekday ?? '';
   $('clientStatus').value = 'active';
 
   $('clientModal').classList.add('show');
-$('clientForm').scrollIntoView({behavior:'smooth',block:'center'});$('cName').focus()};
+};
+
+
 $('saveClientDetails').onclick=()=>{
   const name=pendingClientName;
   const city=$('clientCity').value.trim();
@@ -367,34 +406,62 @@ $('saveClientDetails').onclick=()=>{
   const weekday=Number(weekdayValue);
   const weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday];
 
-  const c={
-    id:crypto.randomUUID(),
-    name,
-    city,
-    neighborhood,
-    status,
-    goal:0,
-frequency:4,
-cadence:'weekly',
-weekday,
-    weekdayName,
-    createdAt:today(),
-    sales:[],
-    monthGoals:{[monthKey()]:0}
-  };
+  let c;
 
-  db.clients.push(c);
+  if(editingClientId){
+    c=db.clients.find(x=>x.id===editingClientId);
+
+    if(!c){
+      alert('Cliente não encontrado.');
+      return;
+    }
+
+    c.city=city;
+    c.neighborhood=neighborhood;
+    c.status=status;
+    c.weekday=weekday;
+    c.weekdayName=weekdayName;
+    c.frequency=4;
+    c.cadence='weekly';
+
+    db.visits=db.visits.filter(v=>
+      v.clientId!==c.id || v.done || v.date<today()
+    );
+
+  }else{
+    c={
+      id:crypto.randomUUID(),
+      name,
+      city,
+      neighborhood,
+      status,
+      goal:0,
+      frequency:4,
+      cadence:'weekly',
+      weekday,
+      weekdayName,
+      createdAt:today(),
+      sales:[],
+      monthGoals:{[monthKey()]:0}
+    };
+
+    db.clients.push(c);
+  }
+
   if(status==='active'){
-  scheduleClientVisits(c);
-}
+    scheduleClientVisits(c);
+  }
+
   $('clientModal').classList.remove('show');
-  $('cName').value='';
   pendingClientName='';
+  editingClientId=null;
+
   save();
 
-  alert('Cliente cadastrado com sucesso!');
+  alert('Cadastro salvo com sucesso!');
 };
-$('addCity').onclick=()=>{
+
+  $('addCity').onclick=()=>{
   const city=$('newCityName').value.trim();
 
   if(!city){
@@ -412,22 +479,57 @@ $('addCity').onclick=()=>{
   save();
 };
 
-$('singleMode').onclick=()=>{$('singleMode').classList.add('active');$('bulkMode').classList.remove('active');$('singleForm').classList.remove('hidden');$('bulkForm').classList.add('hidden')};
-$('bulkMode').onclick=()=>{$('bulkMode').classList.add('active');$('singleMode').classList.remove('active');$('bulkForm').classList.remove('hidden');$('singleForm').classList.add('hidden')};
 $('importBulk').onclick=()=>{
- const lines=$('bulkClients').value.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);let added=0,invalid=[];
- const days={'domingo':0,'segunda':1,'segunda-feira':1,'terça':2,'terca':2,'terça-feira':2,'terca-feira':2,'quarta':3,'quarta-feira':3,'quinta':4,'quinta-feira':4,'sexta':5,'sexta-feira':5,'sábado':6,'sabado':6};
- const cadences={'diária':'daily','diaria':'daily','daily':'daily','semanal':'weekly','weekly':'weekly','quinzenal':'fortnightly','fortnightly':'fortnightly','mensal':'monthly','monthly':'monthly'};
- lines.forEach((line,i)=>{
-  const a=line.split(';').map(x=>x.trim());if(a.length<5){invalid.push(i+1);return}
-  const [name,city,g,cadenceText,day]=a,goal=Number(g.replace(',','.')),weekday=days[day.toLowerCase()],cadence=cadences[cadenceText.toLowerCase()];
-  if(!name||!db.cities.some(x=>x.toLowerCase()===city.toLowerCase())||!Number.isFinite(goal)||goal<0||weekday===undefined||!cadence){invalid.push(i+1);return}
-  const savedCity=db.cities.find(x=>x.toLowerCase()===city.toLowerCase()),weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday],frequency=cadence==='daily'?30:cadence==='weekly'?4:cadence==='fortnightly'?2:1;
-  const c={id:crypto.randomUUID(),name,city:savedCity,goal,frequency,cadence,weekday,weekdayName,createdAt:today(),sales:[],monthGoals:{[monthKey()]:goal}};
-  db.clients.push(c);scheduleClientVisits(c);added++;
- });
- if(!added){alert('Nenhum cliente importado. Cadastre as cidades primeiro e confira o formato.');return}
- $('bulkClients').value='';save();alert(added+' cliente(s) importado(s).'+(invalid.length?' Linhas ignoradas: '+invalid.join(', '):''));
+  const names=$('bulkClients').value
+    .split(/\r?\n/)
+    .map(name=>name.trim())
+    .filter(Boolean);
+
+  if(!names.length){
+    alert('Cole pelo menos um nome de cliente.');
+    return;
+  }
+
+  let added=0;
+  let duplicated=0;
+
+  names.forEach(name=>{
+    const exists=db.clients.some(
+      c=>c.name.toLowerCase()===name.toLowerCase()
+    );
+
+    if(exists){
+      duplicated++;
+      return;
+    }
+
+    const c={
+      id:crypto.randomUUID(),
+      name,
+      city:'',
+      neighborhood:'',
+      status:'pending',
+      goal:0,
+      frequency:0,
+      cadence:'',
+      weekday:null,
+      weekdayName:'',
+      createdAt:today(),
+      sales:[],
+      monthGoals:{[monthKey()]:0}
+    };
+
+    db.clients.push(c);
+    added++;
+  });
+
+  $('bulkClients').value='';
+  save();
+
+  alert(
+    added+' cliente(s) cadastrado(s).'+
+    (duplicated?' '+duplicated+' duplicado(s) ignorado(s).':'')
+  );
 };
 
 render();
