@@ -112,7 +112,9 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     <button id="authEntrar" class="secondary">
       Já tenho uma conta — Entrar
     </button>
-
+<button id="authReenviar" class="secondary">
+  Reenviar e-mail de confirmação
+</button>
     <div id="vendeAuthMsg"></div>
   </div>
 </div>
@@ -710,6 +712,33 @@ document.getElementById('authEntrar').onclick = async () => {
 })();
 
 render();
+ const btnReenviar = document.getElementById('authReenviar');
+
+if (btnReenviar) {
+  btnReenviar.onclick = async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    const msg = document.getElementById('vendeAuthMsg');
+
+    if (!email) {
+      msg.textContent = 'Digite seu e-mail primeiro.';
+      return;
+    }
+
+    btnReenviar.disabled = true;
+    msg.textContent = 'Enviando e-mail...';
+
+    const { error } = await window.vendeSupabase.auth.resend({
+      type: 'signup',
+      email: email
+    });
+
+    msg.textContent = error
+      ? 'Não foi possível reenviar: ' + error.message
+      : 'E-mail de confirmação reenviado! Confira sua caixa de entrada.';
+
+    btnReenviar.disabled = false;
+  };
+}
 </script>
 </body>
 </html>
