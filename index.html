@@ -61,14 +61,16 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
   <div class="panel" id="cityManager"><h3>1. Cadastre suas cidades</h3><p class="sub">As cidades cadastradas aqui serão as únicas disponíveis na ficha dos clientes.</p><div class="form-grid"><div class="field"><label>Nome da cidade</label><input id="newCityName" placeholder="Ex.: Acaraú"></div><div class="field" style="align-self:end"><button class="btn" id="addCity">+ Cadastrar cidade</button></div></div><div id="registeredCities" class="switch" style="flex-wrap:wrap"></div></div><div class="client-list" id="clientList"></div>
   <div class="panel" id="clientForm"><h3>2. Cadastro de clientes</h3><div class="switch" style="margin-bottom:12px"><button class="active" id="singleMode">Cadastro individual</button><button id="bulkMode">Cadastro em lote</button></div>
-<div id="singleForm"><div class="form-grid">
-<div class="field"><label>Nome do cliente</label><input id="cName" placeholder="Ex.: Material Silva"></div>
-<div class="field"><label>Cidade cadastrada</label><select id="cCity"><option value="">Cadastre e selecione uma cidade</option></select></div>
-<div class="field"><label>Periodicidade das visitas</label><select id="cCadence"><option value="">Escolha a frequência</option><option value="daily">Diária</option><option value="weekly">Semanal</option><option value="fortnightly">Quinzenal</option><option value="monthly">Mensal</option></select></div>
-<div class="field"><label>Dia preferencial da visita</label><select id="cWeekday"><option value="">Escolha o dia</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select></div>
-<div class="field"><label>Início do planejamento</label><input id="cStartDate" type="date"></div></div>
-<div class="panel" id="goalStep" style="background:#fff8e8;border:1px solid #e7b84b"><h3 style="color:#9a6810">3. Defina a meta mensal inicial</h3><p class="sub">Preencha primeiro nome, cidade, frequência e dia da visita. Depois a meta será liberada.</p><div class="field"><label>Meta mensal deste cliente (R$)</label><input id="cGoal" type="number" min="0" placeholder="10000" disabled></div></div>
-<button class="btn" id="saveClient" disabled>Salvar cliente e programar visitas</button></div>
+<div id="singleForm">
+  <div class="field">
+    <label>Nome fantasia</label>
+    <input id="cName" placeholder="Digite o nome fantasia">
+  </div>
+
+  <button class="btn gold" id="beginClient">
+    + Cadastrar
+  </button>
+</div>
 <div id="bulkForm" class="hidden"><div class="field"><label>Cadastre vários clientes de uma vez</label><textarea id="bulkClients" rows="6" placeholder="Nome;Cidade cadastrada;Meta;Periodicidade;Dia da semana&#10;Material Silva;Acaraú;10000;semanal;segunda-feira&#10;Depósito Central;Cruz;15000;quinzenal;quarta-feira"></textarea></div><p class="sub">Use apenas cidades já cadastradas. Periodicidade: semanal, quinzenal ou mensal. Uma linha por cliente.</p><button class="btn" id="importBulk">Importar clientes</button></div></div></section>
 
  <section id="page-goals" class="hidden">
@@ -95,6 +97,52 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
  <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
 </main>
 <div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
+<div class="modal-back" id="clientModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Completar cadastro do cliente</h3>
+      <button class="close" data-close="clientModal">✕</button>
+    </div>
+
+    <p id="clientModalName" class="sub"></p>
+
+    <div class="field">
+      <label>Cidade</label>
+      <input id="clientCity" placeholder="Digite a cidade">
+    </div>
+
+    <div class="field">
+      <label>Bairro</label>
+      <input id="clientNeighborhood" placeholder="Digite o bairro">
+    </div>
+
+    <div class="field">
+      <label>Dia da visita</label>
+      <select id="clientWeekday">
+        <option value="">Selecione o dia</option>
+        <option value="1">Segunda-feira</option>
+        <option value="2">Terça-feira</option>
+        <option value="3">Quarta-feira</option>
+        <option value="4">Quinta-feira</option>
+        <option value="5">Sexta-feira</option>
+        <option value="6">Sábado</option>
+        <option value="0">Domingo</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Situação do cliente</label>
+      <select id="clientStatus">
+        <option value="active">Ativo</option>
+        <option value="inactive">Inativo</option>
+      </select>
+    </div>
+
+    <button class="btn" id="saveClientDetails" style="width:100%">
+      Salvar cadastro
+    </button>
+  </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -143,7 +191,12 @@ function renderHeader(){
 }
 function clientCard(c,visit=null){
  const goal=currentGoal(c),sold=clientMonthSales(c),p=goal?sold/goal*100:0;
- return `<article class="client"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · Meta ${money(goal)} · ${esc(({daily:"Diária",weekly:"Semanal",fortnightly:"Quinzenal",monthly:"Mensal"})[c.cadence]||c.frequency+" visitas/mês")} · ${esc(c.weekdayName||"Dia a definir")}</div>${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}<div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong><div class="actions">${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}<button class="btn small" onclick="openSale('${c.id}')">+ Venda</button><button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button></div></div></article>`;
+ return `<article class="client"><div><h3>${esc(c.name)}</h3><div class="meta">
+  Cidade: ${esc(c.city)} · Bairro: ${esc(c.neighborhood||'Não informado')}
+  <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
+  <br>Situação: <b>${c.status==='inactive'?'Inativo':'Ativo'}</b>
+</div>
+${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}<div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong><div class="actions">${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}<button class="btn small" onclick="openSale('${c.id}')">+ Venda</button><button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button></div></div></article>`;
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 let activeVisitView='day';
@@ -151,7 +204,7 @@ function renderVisits(){
  const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
  $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
  $('todayList').innerHTML=items.length?items.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?clientCard(c,v):''}).join(''):'<div class="empty">Nenhuma visita programada para este dia.</div>';
- $('visitClient').innerHTML=db.clients.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.city)}</option>`).join('')||'<option value="">Cadastre um cliente primeiro</option>';
+ $('visitClient').innerHTML=db.clients.filter(c=>c.status!=='inactive').map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.city)}</option>`).join('')||'<option value="">Nenhum cliente ativo cadastrado</option>';
  const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
  $('weekGrid').innerHTML=weekDates.map(d=>{const ds=d.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds),done=vs.filter(v=>v.done).length;return `<div class="day"><b>${d.toLocaleDateString('pt-BR',{weekday:'short'})}</b><small>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small><div class="dot">${vs.length} visita(s)</div><small>${done} concluída(s)</small></div>`}).join('');
@@ -165,16 +218,11 @@ function renderVisits(){
  document.querySelectorAll('#visitViewModes button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===activeVisitView));
 }
 function renderCities(){
- const current=$('cCity').value;
- $('cCity').innerHTML='<option value="">Selecione uma cidade cadastrada</option>'+db.cities.slice().sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
- if(db.cities.includes(current))$('cCity').value=current;
- $('registeredCities').innerHTML=db.cities.length?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join(''):'<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
+  $('registeredCities').innerHTML=db.cities.length
+    ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
+    :'<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
 }
-function updateClientGate(){
- const ready=$('cName').value.trim()&&$('cCity').value&&$('cCadence').value&&$('cWeekday').value!==''&&$('cStartDate').value;
- $('cGoal').disabled=!ready;$('saveClient').disabled=!ready||$('cGoal').value==='';
- $('goalStep').style.opacity=ready?'1':'.55';
-}
+function updateClientGate(){}
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
  const cities=[...new Set(db.clients.map(c=>c.city).filter(Boolean))].sort();
@@ -277,18 +325,92 @@ $('confirmSale').onclick=()=>{const c=db.clients.find(x=>x.id===saleTarget),amou
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
-$('selectedDate').value=today();$('visitDate').value=today();$('cStartDate').value=today();$('selectedDate').onchange=renderVisits;document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});['cName','cCity','cCadence','cWeekday','cStartDate','cGoal'].forEach(id=>$(id).addEventListener('input',updateClientGate));['cCity','cCadence','cWeekday','cStartDate'].forEach(id=>$(id).addEventListener('change',updateClientGate));
+$('selectedDate').value=today();
+$('visitDate').value=today();
+$('selectedDate').onchange=renderVisits;
+document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});
 $('addVisit').onclick=()=>{const clientId=$('visitClient').value,date=$('visitDate').value;if(!clientId||!date){alert('Cadastre um cliente e escolha a data.');return}db.visits.push({id:crypto.randomUUID(),clientId,date,done:false});$('selectedDate').value=date;save()};
 $('newClientBtn').onclick=()=>{$('clientForm').scrollIntoView({behavior:'smooth',block:'center'});$('cName').focus()};
-$('saveClient').onclick=()=>{
- const name=$('cName').value.trim(),city=$('cCity').value,goal=Number($('cGoal').value),cadence=$('cCadence').value,weekday=Number($('cWeekday').value),startDate=$('cStartDate').value;
- if(!name||!db.cities.includes(city)||!cadence||$('cWeekday').value===''||!startDate||!Number.isFinite(goal)||goal<0){alert('Preencha nome, cidade cadastrada, frequência, dia da visita e meta.');return}
- const weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday],frequency=cadence==='daily'?30:cadence==='weekly'?4:cadence==='fortnightly'?2:1;
- const c={id:crypto.randomUUID(),name,city,goal,frequency,cadence,weekday,weekdayName,createdAt:startDate,sales:[],monthGoals:{[monthKey(startDate)]:goal}};
- db.clients.push(c);scheduleClientVisits(c,startDate);
- ['cName','cGoal'].forEach(id=>$(id).value='');$('cCity').value='';$('cCadence').value='';$('cWeekday').value='';$('cStartDate').value=today();updateClientGate();save();alert('Cliente cadastrado e visitas programadas!');
+let pendingClientName = '';
+
+$('beginClient').onclick = () => {
+  const name = $('cName').value.trim();
+
+  if (!name) {
+    alert('Digite o nome fantasia do cliente.');
+    $('cName').focus();
+    return;
+  }
+
+  pendingClientName = name;
+
+  $('clientModalName').textContent = 'Cliente: ' + name;
+  $('clientCity').value = '';
+  $('clientNeighborhood').value = '';
+  $('clientWeekday').value = '';
+  $('clientStatus').value = 'active';
+
+  $('clientModal').classList.add('show');
+$('clientForm').scrollIntoView({behavior:'smooth',block:'center'});$('cName').focus()};
+$('saveClientDetails').onclick=()=>{
+  const name=pendingClientName;
+  const city=$('clientCity').value.trim();
+  const neighborhood=$('clientNeighborhood').value.trim();
+  const weekdayValue=$('clientWeekday').value;
+  const status=$('clientStatus').value;
+
+  if(!name||!city||!neighborhood||weekdayValue===''){
+    alert('Preencha cidade, bairro e dia da visita.');
+    return;
+  }
+
+  const weekday=Number(weekdayValue);
+  const weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday];
+
+  const c={
+    id:crypto.randomUUID(),
+    name,
+    city,
+    neighborhood,
+    status,
+    goal:0,
+frequency:4,
+cadence:'weekly',
+weekday,
+    weekdayName,
+    createdAt:today(),
+    sales:[],
+    monthGoals:{[monthKey()]:0}
+  };
+
+  db.clients.push(c);
+  if(status==='active'){
+  scheduleClientVisits(c);
+}
+  $('clientModal').classList.remove('show');
+  $('cName').value='';
+  pendingClientName='';
+  save();
+
+  alert('Cliente cadastrado com sucesso!');
 };
-$('addCity').onclick=()=>{const city=$('newCityName').value.trim();if(!city){alert('Digite o nome da cidade.');return}if(db.cities.some(c=>c.toLowerCase()===city.toLowerCase())){alert('Essa cidade já está cadastrada.');return}db.cities.push(city);$('newCityName').value='';save();$('cCity').value=city;updateClientGate()};
+$('addCity').onclick=()=>{
+  const city=$('newCityName').value.trim();
+
+  if(!city){
+    alert('Digite o nome da cidade.');
+    return;
+  }
+
+  if(db.cities.some(c=>c.toLowerCase()===city.toLowerCase())){
+    alert('Essa cidade já está cadastrada.');
+    return;
+  }
+
+  db.cities.push(city);
+  $('newCityName').value='';
+  save();
+};
 
 $('singleMode').onclick=()=>{$('singleMode').classList.add('active');$('bulkMode').classList.remove('active');$('singleForm').classList.remove('hidden');$('bulkForm').classList.add('hidden')};
 $('bulkMode').onclick=()=>{$('bulkMode').classList.add('active');$('singleMode').classList.remove('active');$('bulkForm').classList.remove('hidden');$('singleForm').classList.add('hidden')};
