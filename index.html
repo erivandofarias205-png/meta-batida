@@ -39,6 +39,84 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 <script src="supabase-config.js"></script>
 </head>
 <body>
+ 
+<style>
+#vendeAuth {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#101b2a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+#vendeAuth .auth-box {
+  background:white;
+  width:100%;
+  max-width:390px;
+  padding:25px;
+  border-radius:18px;
+}
+#vendeAuth h2 {
+  margin:0 0 8px;
+  color:#101b2a;
+}
+#vendeAuth p {
+  color:#718096;
+  font-size:13px;
+}
+#vendeAuth input {
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:1px solid #ddd;
+  border-radius:9px;
+  box-sizing:border-box;
+}
+#vendeAuth button {
+  width:100%;
+  padding:13px;
+  margin-top:10px;
+  border:0;
+  border-radius:9px;
+  background:#e7b84b;
+  font-weight:bold;
+  cursor:pointer;
+}
+#vendeAuth .secondary {
+  background:#eef2f6;
+}
+#vendeAuthMsg {
+  font-size:13px;
+  margin-top:12px;
+  overflow-wrap:anywhere;
+}
+</style>
+
+<div id="vendeAuth">
+  <div class="auth-box">
+    <h2>VENDE+</h2>
+    <p>Organize suas vendas e sua carteira de clientes.</p>
+
+    <input id="authNome" placeholder="Seu nome" autocomplete="name">
+
+    <input id="authEmail" type="email"
+      placeholder="Seu e-mail" autocomplete="email">
+
+    <input id="authSenha" type="password"
+      placeholder="Sua senha" autocomplete="new-password">
+
+    <button id="authCadastrar">Criar minha conta</button>
+
+    <button id="authEntrar" class="secondary">
+      Já tenho uma conta — Entrar
+    </button>
+
+    <div id="vendeAuthMsg"></div>
+  </div>
+</div>
+
 <header>
  <div class="top"><div><div class="brand">VENDE<span>+</span></div><div class="tagline">Organização para vender mais. Todos os dias.</div></div><div class="month" id="monthLabel"></div></div>
  <div class="hero">
@@ -551,6 +629,85 @@ $('importBulk').onclick=()=>{
     (duplicated?' '+duplicated+' duplicado(s) ignorado(s).':'')
   );
 };
+
+// =====================================
+// VENDE+ - CADASTRO E LOGIN SUPABASE
+// =====================================
+
+const authMsg = document.getElementById('vendeAuthMsg');
+
+function mostrarMensagemAuth(texto) {
+  authMsg.textContent = texto;
+}
+
+document.getElementById('authCadastrar').onclick = async () => {
+  const nome = document.getElementById('authNome').value.trim();
+  const email = document.getElementById('authEmail').value.trim();
+  const senha = document.getElementById('authSenha').value;
+
+  if (!nome || !email || senha.length < 6) {
+    mostrarMensagemAuth('Informe nome, e-mail e senha com pelo menos 6 caracteres.');
+    return;
+  }
+
+  mostrarMensagemAuth('Criando sua conta...');
+
+  const { data, error } = await window.vendeSupabase.auth.signUp({
+    email,
+    password: senha,
+    options: {
+      data: { nome }
+    }
+  });
+
+  if (error) {
+    mostrarMensagemAuth(error.message);
+    return;
+  }
+
+  if (data.session) {
+    document.getElementById('vendeAuth').style.display = 'none';
+  } else {
+    mostrarMensagemAuth('Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.');
+  }
+};
+
+document.getElementById('authEntrar').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const senha = document.getElementById('authSenha').value;
+
+  if (!email || !senha) {
+    mostrarMensagemAuth('Informe seu e-mail e sua senha.');
+    return;
+  }
+
+  mostrarMensagemAuth('Entrando...');
+
+  const { error } = await window.vendeSupabase.auth.signInWithPassword({
+    email,
+    password: senha
+  });
+
+  if (error) {
+    mostrarMensagemAuth(error.message);
+    return;
+  }
+
+  document.getElementById('vendeAuth').style.display = 'none';
+};
+
+(async () => {
+  const { data, error } = await window.vendeSupabase.auth.getSession();
+
+  if (error) {
+    mostrarMensagemAuth('Erro ao verificar acesso: ' + error.message);
+    return;
+  }
+
+  if (data.session) {
+    document.getElementById('vendeAuth').style.display = 'none';
+  }
+})();
 
 render();
 </script>
