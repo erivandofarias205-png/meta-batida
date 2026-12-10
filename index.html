@@ -341,7 +341,11 @@ function renderReports(){
  const noSales=filtered.filter(c=>clientMonthSales(c,key)===0).length;
  $('reportInsights').innerHTML=filtered.length?`<div class="cards"><div class="stat"><span>Metas atingidas</span><strong>${achieved}</strong></div><div class="stat"><span>Abaixo da meta</span><strong>${below}</strong></div><div class="stat"><span>Sem vendas</span><strong>${noSales}</strong></div></div><p class="sub" style="margin-top:12px">${below?`Priorize os ${below} cliente(s) que ainda não chegaram a 100%. Confira a recomendação individual no relatório da cidade.`:'Parabéns! Todos os clientes desta seleção atingiram suas metas.'}</p>`:'<div class="sub">Cadastre clientes para começar a receber análises.</div>';
 }
-function render(){renderHeader();renderVisits();renderPeriodGoals();renderClients();renderGoals();renderReports()}
+function render(){
+  renderHeader();
+  renderVisits();
+  renderClients();
+}
 window.toggleVisit=id=>{const v=db.visits.find(x=>x.id===id);if(v){v.done=!v.done;save()}};
 window.openSale=id=>{saleTarget=id;const c=db.clients.find(x=>x.id===id);$('saleClientName').textContent=c?c.name:'';$('saleAmount').value='';$('saleModal').classList.add('show');$('saleAmount').focus()};
 $('saveGoal').onclick=()=>{
