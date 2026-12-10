@@ -202,11 +202,14 @@ function clientCard(c,visit=null){
       <div class="client-right">
         <strong>${p.toFixed(0)}%</strong>
         <div class="actions">
-          ${c.status==='pending'?`<button class="btn small gold" onclick="completeClient('${c.id}')">Completar cadastro</button>`:''}
+          <button class="btn small gold" onclick="completeClient('${c.id}')">
+${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
+</button>
           ${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}
           <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
           <button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button>
-        </div>
+        <button class="btn small" style="background:#d94c4c;color:white" onclick="deleteClient('${c.id}')">Excluir</button>
+          </div>
       </div>
     </article>
   `;
@@ -346,6 +349,17 @@ function render(){
   renderVisits();
   renderClients();
 }
+window.deleteClient = id => {
+  const client = db.clients.find(c => c.id === id);
+  if (!client) return;
+
+  if (!confirm(`Tem certeza que deseja excluir o cliente "${client.name}"? Essa ação também apagará suas visitas.`)) return;
+
+  db.clients = db.clients.filter(c => c.id !== id);
+  db.visits = db.visits.filter(v => v.clientId !== id && v.client !== id);
+
+  save();
+};
 window.toggleVisit=id=>{const v=db.visits.find(x=>x.id===id);if(v){v.done=!v.done;save()}};
 window.openSale=id=>{saleTarget=id;const c=db.clients.find(x=>x.id===id);$('saleClientName').textContent=c?c.name:'';$('saleAmount').value='';$('saleModal').classList.add('show');$('saleAmount').focus()};
 if($('saveGoal')) $('saveGoal').onclick=()=>{
