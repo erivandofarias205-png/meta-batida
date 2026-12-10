@@ -28,7 +28,15 @@ nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}n
 
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px}
 .client-list{display:grid;gap:10px}.client{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}.client-progress i{display:block;height:100%;background:var(--green)}.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.visit-done{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--green);margin-top:7px}
-.badge{display:inline-block;padding:5px 8px;border-radius:99px;background:#fff5dc;color:#87600c;font-size:10px;font-weight:850}.empty{background:white;border:1px dashed #cbd3dd;border-radius:15px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.client.pending{
+  border:2px solid #d94c4c;
+  background:#fff7f7;
+}
+
+.client.pending .meta b{
+  color:#d94c4c;
+}
+ .badge{display:inline-block;padding:5px 8px;border-radius:99px;background:#fff5dc;color:#87600c;font-size:10px;font-weight:850}.empty{background:white;border:1px dashed #cbd3dd;border-radius:15px;padding:28px;text-align:center;color:var(--muted);font-size:13px}
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.panel h3{margin:0 0 12px;font-size:15px}.field{display:grid;gap:5px;margin-bottom:11px}.field label{font-size:12px;font-weight:800;color:#536174}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #dce2e9;border-radius:9px;font:inherit;background:white}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.hidden{display:none!important}
 .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.day{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:105px}.day b{font-size:12px}.day small{display:block;color:var(--muted);margin:5px 0}.day .dot{font-size:11px;color:var(--green);font-weight:800}
 footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
@@ -160,20 +168,34 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
  <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
 </main>
 <div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
+
 <div class="modal-back" id="clientModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>Completar cadastro do cliente</h3>
+      <h3>Cadastro do cliente</h3>
       <button class="close" data-close="clientModal">✕</button>
     </div>
 
     <p id="clientModalName" class="sub"></p>
 
     <div class="field">
+      <label>Nome fantasia</label>
+      <input id="clientFantasyName" placeholder="Nome conhecido comercialmente">
+    </div>
+
+    <div class="field">
+      <label>Situação</label>
+      <select id="clientStatus">
+        <option value="active">Ativo</option>
+        <option value="inactive">Inativo</option>
+      </select>
+    </div>
+
+    <div class="field">
       <label>Cidade</label>
       <select id="clientCity">
-  <option value="">Selecione a cidade</option>
-</select>
+        <option value="">Selecione a cidade</option>
+      </select>
     </div>
 
     <div class="field">
@@ -196,11 +218,39 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     </div>
 
     <div class="field">
-      <label>Situação do cliente</label>
-      <select id="clientStatus">
-        <option value="active">Ativo</option>
-        <option value="inactive">Inativo</option>
-      </select>
+      <label>Endereço completo</label>
+      <input id="clientAddress" placeholder="Rua ou avenida">
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>Número</label>
+        <input id="clientNumber" placeholder="Número">
+      </div>
+      <div class="field">
+        <label>Complemento</label>
+        <input id="clientComplement" placeholder="Sala, loja etc.">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>CNPJ</label>
+      <input id="clientCnpj" placeholder="CNPJ">
+    </div>
+
+    <div class="field">
+      <label>Telefone / WhatsApp</label>
+      <input id="clientPhone" placeholder="(00) 00000-0000">
+    </div>
+
+    <div class="field">
+      <label>E-mail</label>
+      <input id="clientEmail" type="email" placeholder="E-mail do cliente">
+    </div>
+
+    <div class="field">
+      <label>Meta mensal (R$)</label>
+      <input id="clientGoal" type="number" min="0" step="0.01" placeholder="0,00">
     </div>
 
     <button class="btn" id="saveClientDetails" style="width:100%">
@@ -261,8 +311,8 @@ function clientCard(c,visit=null){
   const p=goal?sold/goal*100:0;
 
   return `
-    <article class="client">
-      <div>
+<article class="client ${c.status==='pending'?'pending':''}">
+<div>
         <h3>${esc(c.name)}</h3>
         <div class="meta">
           Cidade: ${esc(c.city)} · Bairro: ${esc(c.neighborhood||'Não informado')}
@@ -443,7 +493,22 @@ window.deleteClient = id => {
   save();
 };
 window.toggleVisit=id=>{const v=db.visits.find(x=>x.id===id);if(v){v.done=!v.done;save()}};
-window.openSale=id=>{saleTarget=id;const c=db.clients.find(x=>x.id===id);$('saleClientName').textContent=c?c.name:'';$('saleAmount').value='';$('saleModal').classList.add('show');$('saleAmount').focus()};
+
+window.openSale = id => {
+  const c = db.clients.find(x => x.id === id);
+
+  if (!c || c.status !== 'active') {
+    alert('Somente clientes ativos podem registrar vendas.');
+    return;
+  }
+
+  saleTarget = id;
+  $('saleClientName').textContent = c.name;
+  $('saleAmount').value = '';
+  $('saleModal').classList.add('show');
+  $('saleAmount').focus();
+};
+
 if($('saveGoal')) $('saveGoal').onclick=()=>{
  const value=Number($('goalInput').value);
  if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
@@ -471,6 +536,7 @@ $('newClientBtn').onclick=()=>{
   $('clientForm').scrollIntoView({behavior:'smooth',block:'center'});
   $('bulkClients').focus();
 };
+
 let pendingClientName = '';
 let editingClientId = null;
 
@@ -482,83 +548,126 @@ window.completeClient = (id) => {
   pendingClientName = c.name;
 
   $('clientModalName').textContent = 'Cliente: ' + c.name;
+
+  renderCities();
+
+  $('clientFantasyName').value = c.fantasyName || c.name;
   $('clientCity').value = c.city || '';
   $('clientNeighborhood').value = c.neighborhood || '';
   $('clientWeekday').value = c.weekday ?? '';
-  $('clientStatus').value = 'active';
+  $('clientStatus').value = c.status === 'inactive' ? 'inactive' : 'active';
+
+  $('clientAddress').value = c.address || '';
+  $('clientNumber').value = c.number || '';
+  $('clientComplement').value = c.complement || '';
+  $('clientCnpj').value = c.cnpj || '';
+  $('clientPhone').value = c.phone || '';
+  $('clientEmail').value = c.email || '';
+  $('clientGoal').value = currentGoal(c);
 
   $('clientModal').classList.add('show');
 };
 
+$('saveClientDetails').onclick = () => {
+  const name = $('clientFantasyName').value.trim();
+  const city = $('clientCity').value;
+  const neighborhood = $('clientNeighborhood').value.trim();
+  const weekdayValue = $('clientWeekday').value;
+  const status = $('clientStatus').value;
 
-$('saveClientDetails').onclick=()=>{
-  const name=pendingClientName;
-  const city=$('clientCity').value.trim();
-  const neighborhood=$('clientNeighborhood').value.trim();
-  const weekdayValue=$('clientWeekday').value;
-  const status=$('clientStatus').value;
-
-  if(!name||!city||!neighborhood||weekdayValue===''){
-    alert('Preencha cidade, bairro e dia da visita.');
+  if (!name || !city || !neighborhood || weekdayValue === '') {
+    alert('Preencha nome fantasia, cidade, bairro e dia da visita.');
     return;
   }
 
-  const weekday=Number(weekdayValue);
-  const weekdayName=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][weekday];
+  const goal = Number($('clientGoal').value) || 0;
+
+  if (goal < 0) {
+    alert('Informe uma meta válida.');
+    return;
+  }
+
+  const weekday = Number(weekdayValue);
+  const weekdayName = [
+    'Domingo',
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado'
+  ][weekday];
 
   let c;
 
-  if(editingClientId){
-    c=db.clients.find(x=>x.id===editingClientId);
+  if (editingClientId) {
+    c = db.clients.find(x => x.id === editingClientId);
 
-    if(!c){
+    if (!c) {
       alert('Cliente não encontrado.');
       return;
     }
 
-    c.city=city;
-    c.neighborhood=neighborhood;
-    c.status=status;
-    c.weekday=weekday;
-    c.weekdayName=weekdayName;
-    c.frequency=4;
-    c.cadence='weekly';
+    c.fantasyName = name;
+    c.name = name;
+    c.city = city;
+    c.neighborhood = neighborhood;
+    c.status = status;
+    c.weekday = weekday;
+    c.weekdayName = weekdayName;
 
-    db.visits=db.visits.filter(v=>
-      v.clientId!==c.id || v.done || v.date<today()
-    );
-
-  }else{
-    c={
-      id:crypto.randomUUID(),
+  } else {
+    c = {
+      id: crypto.randomUUID(),
       name,
+      fantasyName: name,
       city,
       neighborhood,
       status,
-      goal:0,
-      frequency:4,
-      cadence:'weekly',
+      goal: 0,
+      frequency: 4,
+      cadence: 'weekly',
       weekday,
       weekdayName,
-      createdAt:today(),
-      sales:[],
-      monthGoals:{[monthKey()]:0}
+      createdAt: today(),
+      sales: [],
+      monthGoals: {}
     };
 
     db.clients.push(c);
   }
 
-  if(status==='active'){
+  c.address = $('clientAddress').value.trim();
+  c.number = $('clientNumber').value.trim();
+  c.complement = $('clientComplement').value.trim();
+  c.cnpj = $('clientCnpj').value.trim();
+  c.phone = $('clientPhone').value.trim();
+  c.email = $('clientEmail').value.trim();
+
+  if (!c.monthGoals) c.monthGoals = {};
+  c.monthGoals[monthKey()] = goal;
+
+  if (status === 'active') {
     scheduleClientVisits(c);
+  } else {
+    db.visits = db.visits.filter(v =>
+      v.clientId !== c.id || v.done
+    );
   }
 
   $('clientModal').classList.remove('show');
-  pendingClientName='';
-  editingClientId=null;
+
+  pendingClientName = '';
+  editingClientId = null;
 
   save();
 
   alert('Cadastro salvo com sucesso!');
+ const nextPending = db.clients.find(c => c.status === 'pending');
+
+if (nextPending) {
+  completeClient(nextPending.id);
+}
 };
 
   $('addCity').onclick=()=>{
@@ -630,6 +739,11 @@ $('importBulk').onclick=()=>{
     added+' cliente(s) cadastrado(s).'+
     (duplicated?' '+duplicated+' duplicado(s) ignorado(s).':'')
   );
+const firstPending = db.clients.find(c => c.status === 'pending');
+
+if (firstPending) {
+  completeClient(firstPending.id);
+}
 };
 
 // =====================================
