@@ -105,6 +105,7 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   border-radius:9px;
   box-sizing:border-box;
 }
+
 #vendeAuth button {
   width:100%;
   padding:13px;
@@ -115,9 +116,41 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   font-weight:bold;
   cursor:pointer;
 }
+
+#vendeAuth #authEntrar {
+  background:#e7b84b;
+  color:#101b2a;
+  font-size:16px;
+  padding:15px;
+}
+
 #vendeAuth .secondary {
   background:#eef2f6;
+  color:#344054;
+  padding:10px;
+  font-size:13px;
+  margin-top:6px;
 }
+
+#vendeAuth .campo-senha {
+  position:relative;
+}
+
+#vendeAuth .campo-senha input {
+  padding-right:48px;
+}
+
+#vendeAuth #verSenha {
+  position:absolute;
+  right:5px;
+  top:7px;
+  width:40px;
+  padding:8px 4px;
+  margin:0;
+  background:transparent;
+  font-size:18px;
+}
+
 #vendeAuthMsg {
   font-size:13px;
   margin-top:12px;
@@ -130,52 +163,33 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     <h2>VENDE+</h2>
     <p>Organize suas vendas e sua carteira de clientes.</p>
 
-    <input id="authNome" placeholder="Seu nome" autocomplete="name">
+    
+<input id="authNome" placeholder="Seu nome" autocomplete="name">
 
-    <input id="authEmail" type="email"
-      placeholder="Seu e-mail" autocomplete="email">
+<input id="authEmail" type="email"
+  placeholder="Seu e-mail" autocomplete="email">
 
-    <input id="authSenha" type="password"
-      placeholder="Sua senha" autocomplete="new-password">
+<div class="campo-senha">
+  <input id="authSenha" type="password"
+    placeholder="Sua senha" autocomplete="current-password">
+  <button type="button" id="verSenha" aria-label="Mostrar senha">👁</button>
+</div>
 
-    <button id="authCadastrar">Criar minha conta</button>
+<button id="authEntrar">
+  ENTRAR
+</button>
 
-    <button id="authEntrar" class="secondary">
-      Já tenho uma conta — Entrar
-    </button>
-    <button id="authRecuperar" class="secondary">
+<button id="authCadastrar" class="secondary">
+  Criar minha conta
+</button>
+
+<button id="authRecuperar" class="secondary">
   Esqueci minha senha
 </button>
-    
-<div id="recoveryPanel" class="hidden">
-  <h3>Recuperar acesso</h3>
-  <p>Digite sua nova senha.</p>
-
-  <input
-    id="novaSenha"
-    type="password"
-    placeholder="Nova senha"
-    autocomplete="new-password"
-  >
-
-  <input
-    id="confirmarNovaSenha"
-    type="password"
-    placeholder="Confirme a nova senha"
-    autocomplete="new-password"
-  >
-
-  <button id="salvarNovaSenha">
-    Salvar nova senha
-  </button>
-</div>
 
 <button id="authReenviar" class="secondary">
   Reenviar e-mail de confirmação
 </button>
-    <div id="vendeAuthMsg"></div>
-  </div>
-</div>
 
 <header>
  <div class="top"><div><div class="brand">VENDE<span>+</span></div><div class="tagline">Organização para vender mais. Todos os dias.</div></div><div class="month" id="monthLabel"></div></div>
@@ -1040,6 +1054,20 @@ if (btnInstalarVende) {
     alert('Para instalar, abra o VENDE+ no Chrome ou Edge e procure a opção Instalar VENDE+ no menu do navegador.');
   });
 }
+
+const botaoVerSenha = document.getElementById('verSenha');
+const campoSenha = document.getElementById('authSenha');
+
+botaoVerSenha.onclick = () => {
+  const mostrar = campoSenha.type === 'password';
+
+  campoSenha.type = mostrar ? 'text' : 'password';
+  botaoVerSenha.textContent = mostrar ? '🙈' : '👁';
+  botaoVerSenha.setAttribute(
+    'aria-label',
+    mostrar ? 'Ocultar senha' : 'Mostrar senha'
+  );
+};
 
 </script>
 </body>
