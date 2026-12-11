@@ -120,6 +120,33 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     <button id="authEntrar" class="secondary">
       Já tenho uma conta — Entrar
     </button>
+    <button id="authRecuperar" class="secondary">
+  Esqueci minha senha
+</button>
+    
+<div id="recoveryPanel" class="hidden">
+  <h3>Recuperar acesso</h3>
+  <p>Digite sua nova senha.</p>
+
+  <input
+    id="novaSenha"
+    type="password"
+    placeholder="Nova senha"
+    autocomplete="new-password"
+  >
+
+  <input
+    id="confirmarNovaSenha"
+    type="password"
+    placeholder="Confirme a nova senha"
+    autocomplete="new-password"
+  >
+
+  <button id="salvarNovaSenha">
+    Salvar nova senha
+  </button>
+</div>
+
 <button id="authReenviar" class="secondary">
   Reenviar e-mail de confirmação
 </button>
@@ -802,6 +829,70 @@ document.getElementById('authCadastrar').onclick = async () => {
   } else {
     mostrarMensagemAuth('Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.');
   }
+};
+
+document.getElementById('authRecuperar').onclick = async () => {
+  const email = document.getElementById('authEmail').value.trim();
+  const msg = document.getElementById('vendeAuthMsg');
+
+  if (!email) {
+    msg.textContent = 'Digite seu e-mail para recuperar sua senha.';
+    return;
+  }
+
+  msg.textContent = 'Enviando link de recuperação...';
+
+  const { error } = await window.vendeSupabase.auth.resetPasswordForEmail(
+    email,
+    {
+      redirectTo: window.location.origin
+    }
+  );
+
+  msg.textContent = error
+    ? 'Erro ao enviar: ' + error.message
+    : 'Link enviado! Confira seu e-mail, inclusive o Spam.';
+};
+
+window.vendeSupabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('vendeAuth').style.display = 'flex';
+    document.getElementById('recoveryPanel').classList.remove('hidden');
+    document.getElementById('vendeAuthMsg').textContent =
+      'Digite e confirme sua nova senha.';
+  }
+});
+
+document.getElementById('salvarNovaSenha').onclick = async () => {
+  const senha = document.getElementById('novaSenha').value;
+  const confirmar = document.getElementById('confirmarNovaSenha').value;
+  const msg = document.getElementById('vendeAuthMsg');
+
+  if (senha.length < 6) {
+    msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+    return;
+  }
+
+  if (senha !== confirmar) {
+    msg.textContent = 'As senhas não conferem.';
+    return;
+  }
+
+  msg.textContent = 'Salvando nova senha...';
+
+  const { error } = await window.vendeSupabase.auth.updateUser({
+    password: senha
+  });
+
+  if (error) {
+    msg.textContent = 'Erro ao salvar: ' + error.message;
+    return;
+  }
+
+  msg.textContent = 'Senha alterada com sucesso!';
+
+  document.getElementById('recoveryPanel').classList.add('hidden');
+  document.getElementById('vendeAuth').style.display = 'none';
 };
 
 document.getElementById('authEntrar').onclick = async () => {
