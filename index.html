@@ -957,10 +957,11 @@ window.cadastrarVisitas = id => {
 
   const mesAtual = monthKey();
 
-  if (c.visitsRegisteredMonth === mesAtual) {
-    alert('As visitas deste cliente já foram cadastradas neste mês.');
-    return;
-  }
+  const concluidas = db.visits.filter(v =>
+    v.clientId === id &&
+    v.date.startsWith(mesAtual) &&
+    v.done
+  );
 
   const quantidade = Number(
     prompt('Quantas visitas deseja cadastrar neste mês? (1 a 10)', '4')
@@ -970,7 +971,25 @@ window.cadastrarVisitas = id => {
     return;
   }
 
-  scheduleClientVisits(c, quantidade);
+  if (concluidas.length > quantidade) {
+    alert('Você já tem ' + concluidas.length +
+      ' visitas concluídas. Não é possível definir uma quantidade menor.');
+    return;
+  }
+
+  // Remove visitas pendentes antigas deste mês.
+  db.visits = db.visits.filter(v =>
+    v.clientId !== id ||
+    !v.date.startsWith(mesAtual) ||
+    v.done
+  );
+
+  const faltamCadastrar = quantidade - concluidas.length;
+
+  if (faltamCadastrar > 0) {
+    scheduleClientVisits(c, faltamCadastrar);
+  }
+
   c.visitsRegisteredMonth = mesAtual;
   save();
 };
@@ -1629,7 +1648,7 @@ document.querySelectorAll('#scheduleViewModes button')
       renderVisits();
     };
   });
-  
+
 $('newClientBtn').onclick=()=>{
   $('clientForm').scrollIntoView({behavior:'smooth',block:'center'});
   $('bulkClients').focus();
