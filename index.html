@@ -602,8 +602,59 @@ let activeVisitView='day';
 function renderVisits(){
  const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
  $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
- $('todayList').innerHTML=items.length?items.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?clientCard(c,v):''}).join(''):'<div class="empty">Nenhuma visita programada para este dia.</div>';
- $('visitClient').innerHTML=db.clients.filter(c=>c.status==='active').map(c=>'<option value="'+c.id+'">'+esc(c.name)+' — '+esc(c.city)+'</option>').join('')||'<option value="">Nenhum cliente ativo cadastrado</option>';
+ 
+const diasSemana = [
+  [1,'SEGUNDA-FEIRA'],
+  [2,'TERÇA-FEIRA'],
+  [3,'QUARTA-FEIRA'],
+  [4,'QUINTA-FEIRA'],
+  [5,'SEXTA-FEIRA'],
+  [6,'SÁBADO'],
+  [0,'DOMINGO']
+];
+
+const grupos = diasSemana.map(([dia,nome]) => {
+  const clientes = db.clients
+    .filter(c =>
+      c.weekday !== null &&
+      c.weekday !== undefined &&
+      c.weekday !== '' &&
+      Number(c.weekday) === dia
+    )
+    .sort((a,b) =>
+      (a.fantasyName||a.name).localeCompare(
+        b.fantasyName||b.name,
+        'pt-BR'
+      )
+    );
+
+  return clientes.length ? `
+    <div class="panel">
+      <h3>${nome} — ${clientes.length} cliente(s)</h3>
+      <div class="client-list">
+        ${clientes.map(c=>clientCard(c)).join('')}
+      </div>
+    </div>
+  ` : '';
+}).join('');
+
+const semDia = db.clients.filter(c =>
+  c.weekday === null ||
+  c.weekday === undefined ||
+  c.weekday === ''
+);
+
+$('todayList').innerHTML = db.clients.length
+  ? grupos + (semDia.length ? `
+      <div class="panel">
+        <h3>SEM DIA DEFINIDO — ${semDia.length} cliente(s)</h3>
+        <div class="client-list">
+          ${semDia.map(c=>clientCard(c)).join('')}
+        </div>
+      </div>
+    ` : '')
+  : '<div class="empty">Nenhum cliente cadastrado.</div>';
+
  const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
  $('weekGrid').innerHTML=weekDates.map(d=>{const ds=d.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds),done=vs.filter(v=>v.done).length;return `<div class="day"><b>${d.toLocaleDateString('pt-BR',{weekday:'short'})}</b><small>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small><div class="dot">${vs.length} visita(s)</div><small>${done} concluída(s)</small></div>`}).join('');
