@@ -750,8 +750,9 @@ window.completeClient = (id) => {
   $('clientCity').value = c.city || '';
   $('clientNeighborhood').value = c.neighborhood || '';
   $('clientWeekday').value = c.weekday ?? '';
-  $('clientStatus').value =
-    c.status === 'inactive' ? 'inactive' : 'active';
+ $('clientStatus').value =
+  c.status === 'pending' ? '' :
+  c.status === 'inactive' ? 'inactive' : 'active';
 
   $('clientExtraFields').classList.toggle('hidden', editingBasicOnly);
 
@@ -776,10 +777,10 @@ $('saveClientDetails').onclick = () => {
   const weekdayValue = $('clientWeekday').value;
   const status = $('clientStatus').value;
 
-  if (!name || !city || !neighborhood || weekdayValue === '') {
-    alert('Preencha nome fantasia, cidade, bairro e dia da visita.');
-    return;
-  }
+  if (!name || !city || !neighborhood || weekdayValue === '' || !status) {
+  alert('Preencha nome fantasia, cidade, bairro, dia da visita e situação.');
+  return;
+}
 
   let c;
 
