@@ -344,9 +344,7 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="toolbar"><div class="switch" id="visitViewModes"><button class="active" data-view="day">Dia</button><button data-view="week">Semana</button><button data-view="fortnight">Quinzena</button><button data-view="month">Mês</button></div><input type="date" id="selectedDate" style="padding:9px;border:1px solid var(--line);border-radius:9px"></div>
   <div id="dayView"><div class="cards" style="margin-bottom:13px"><div class="stat"><span>Visitas programadas</span><strong id="dayPlanned">0</strong></div><div class="stat"><span>Visitas concluídas</span><strong id="dayDone">0</strong></div><div class="stat"><span>Faltam hoje</span><strong id="dayLeft">0</strong></div></div><div class="client-list" id="todayList"></div></div>
   <div id="weekView" class="hidden"><div class="week-grid" id="weekGrid"></div></div><div id="fortnightView" class="hidden"><div class="client-list" id="fortnightList"></div></div><div id="monthView" class="hidden"><div class="week-grid" id="monthGrid"></div></div>
-  <div class="panel"><h3>Adicionar visita à programação</h3><div class="form-grid"><div class="field"><label>Cliente</label><select id="visitClient"></select></div><div class="field"><label>Data da visita</label><input type="date" id="visitDate"></div></div><button class="btn" id="addVisit">+ Programar visita</button></div>
- </section>
- <section id="page-clients" class="hidden">
+   <section id="page-clients" class="hidden">
   <div class="section-head"><div><h2>Minha carteira de clientes</h2><div class="sub">Organize sua carteira por cidade e acompanhe cada oportunidade.</div></div><button class="btn gold" id="newClientBtn">+ Cliente</button></div>
   <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
   <div class="panel" id="cityManager"><h3>1. Cadastre suas cidades</h3><p class="sub">As cidades cadastradas aqui serão as únicas disponíveis na ficha dos clientes.</p><div class="form-grid"><div class="field"><label>Nome da cidade</label><input id="newCityName" placeholder="Ex.: Acaraú"></div><div class="field" style="align-self:end"><button class="btn" id="addCity">+ Cadastrar cidade</button></div></div><div id="registeredCities" class="switch" style="flex-wrap:wrap"></div></div><div class="client-list" id="clientList"></div>
@@ -626,7 +624,62 @@ function scheduleClientVisits(c,startDate=today()){
   }
  }
 }
-window.adjustGoal=id=>{const c=db.clients.find(x=>x.id===id);if(!c)return;const value=prompt('Nova meta mensal para '+c.name+' (R$):',currentGoal(c));if(value===null)return;const n=Number(value.replace(',','.'));if(!Number.isFinite(n)||n<0){alert('Informe uma meta válida.');return}c.monthGoals[monthKey()]=n;save()};
+
+function scheduleClientVisits(c, quantidade = c.visitsPerMonth || 1) {
+  const inicio = new Date(today() + 'T12:00:00');
+  const ano = inicio.getFullYear();
+  const mes = inicio.getMonth();
+
+  const dias = [];
+  const ultimoDia = new Date(ano, mes + 1, 0, 12);
+
+  for (let d = new Date(inicio); d <= ultimoDia; d.setDate(d.getDate() + 1)) {
+    if (d.getDay() === Number(c.weekday)) {
+      dias.push(new Date(d));
+    }
+  }
+
+  const total = Math.min(Number(quantidade), dias.length);
+
+  for (let i = 0; i < total; i++) {
+    const indice = Math.floor((i + 0.5) * dias.length / total);
+    const d = dias[indice];
+
+    const data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    if (!db.visits.some(v => v.clientId === c.id && v.date === data)) {
+      db.visits.push({
+        id: crypto.randomUUID(),
+        clientId: c.id,
+        date: data,
+        done: false
+      });
+    }
+  }
+}
+
+  window.adjustGoal = id => {
+  const c = db.clients.find(x => x.id === id);
+  if (!c) return;
+
+  const value = prompt(
+    'Nova meta mensal para ' + c.name + ' (R$):',
+    currentGoal(c)
+  );
+
+  if (value === null) return;
+
+  const n = Number(String(value).replace(',', '.'));
+
+  if (!Number.isFinite(n) || n < 0) {
+    alert('Informe uma meta válida.');
+    return;
+  }
+
+  c.monthGoals = c.monthGoals || {};
+  c.monthGoals[monthKey()] = n;
+  save();
+};
 function renderHeader(){
  const sold=totalSold(),goal=Number(db.goal)||0,pct=goal?sold/goal*100:0,remaining=Math.max(0,goal-sold);
  $('monthLabel').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
@@ -775,67 +828,93 @@ const mostrarCampos = !somenteVisualizacao && (
 }
 
   function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+window.cadastrarVisitas = id => {
+  const c = db.clients.find(x => x.id === id);
+  if (!c) return;
+
+  const mesAtual = monthKey();
+
+  if (c.visitsRegisteredMonth === mesAtual) {
+    alert('As visitas deste cliente já foram cadastradas neste mês.');
+    return;
+  }
+
+  const quantidade = Number(
+    prompt('Quantas visitas deseja cadastrar neste mês? (1 a 10)', '4')
+  );
+
+  if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > 10) {
+    return;
+  }
+
+  scheduleClientVisits(c, quantidade);
+  c.visitsRegisteredMonth = mesAtual;
+  save();
+};
+
 let activeVisitView='day';
+function programacaoCard(c) {
+  const mes = monthKey();
+
+  const visitas = db.visits
+    .filter(v => v.clientId === c.id && v.date.startsWith(mes))
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const jaCadastrou = c.visitsRegisteredMonth === mes;
+
+  return `
+    <article class="client">
+      <div>
+        <h3>${esc(c.fantasyName || c.name)}</h3>
+        <div class="meta">${esc(c.city || '')}</div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center">
+          ${jaCadastrou ?
+            visitas.map((v,i) => v.done ? `
+  <span
+    class="btn small"
+    style="background:#198754;color:white;padding:5px 9px">
+    ${i+1} ✓
+  </span>
+` : `
+  <button
+    class="btn small"
+    style="background:#dc3545;color:white;padding:5px 9px"
+    onclick="toggleVisit('${v.id}')">
+    ${i+1} Confirmar
+  </button>
+`).join('')
+            : `<button class="btn small gold" onclick="cadastrarVisitas('${c.id}')">+ Visitas</button>`
+          }
+
+          <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
 function renderVisits(){
  const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
  $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
  
-const diasSemana = [
-  [1,'SEGUNDA-FEIRA'],
-  [2,'TERÇA-FEIRA'],
-  [3,'QUARTA-FEIRA'],
-  [4,'QUINTA-FEIRA'],
-  [5,'SEXTA-FEIRA'],
-  [6,'SÁBADO'],
-  [0,'DOMINGO']
-];
+const visitasDoDia = db.visits
+  .filter(v => v.date === date)
+  .sort((a,b) => a.date.localeCompare(b.date));
 
-const grupos = diasSemana.map(([dia,nome]) => {
-  const clientes = db.clients
-    .filter(c =>
-  c.status === 'active' &&
-  c.weekday !== null &&
-  c.weekday !== undefined &&
-  c.weekday !== '' &&
-  Number(c.weekday) === dia
-)
+const clientesAtivos = db.clients
+  .filter(c => c.status === 'active')
+  .sort((a,b) =>
+    (a.fantasyName || a.name).localeCompare(
+      b.fantasyName || b.name,
+      'pt-BR'
+    )
+  );
 
-    .sort((a,b) =>
-      (a.fantasyName||a.name).localeCompare(
-        b.fantasyName||b.name,
-        'pt-BR'
-      )
-    );
+$('todayList').innerHTML = clientesAtivos.length
+  ? clientesAtivos.map(c => programacaoCard(c)).join('')
+  : '<div class="empty">Nenhum cliente ativo cadastrado.</div>';
 
-  return clientes.length ? `
-    <div class="panel">
-      <h3>${nome} — ${clientes.length} cliente(s)</h3>
-      <div class="client-list">
-       ${clientes.map(c=>clientCard(c,null,true)).join('')}
-      </div>
-    </div>
-  ` : '';
-}).join('');
-
-const semDia = db.clients.filter(c =>
-  c.status === 'active' &&
-  (
-    c.weekday === null ||
-    c.weekday === undefined ||
-    c.weekday === ''
-  )
-);
-
-$('todayList').innerHTML = db.clients.length
-  ? grupos + (semDia.length ? `
-      <div class="panel">
-        <h3>SEM DIA DEFINIDO — ${semDia.length} cliente(s)</h3>
-        <div class="client-list">
-         ${semDia.map(c=>clientCard(c,null,true)).join('')}
-        </div>
-      </div>
-    ` : '')
-  : '<div class="empty">Nenhum cliente cadastrado.</div>';
 
  const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
@@ -1422,14 +1501,6 @@ window.saveInlineClient = (id, button) => {
   db.cities = db.cities || [];
   if (!db.cities.some(x => x.toLowerCase() === city.toLowerCase())) {
     db.cities.push(city);
-  }
-
-  db.visits = db.visits.filter(v =>
-    v.clientId !== id || v.done || v.date < today()
-  );
-
-  if (status === 'active') {
-    scheduleClientVisits(c);
   }
 
   save();
