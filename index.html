@@ -1991,6 +1991,7 @@ document.getElementById('authEntrar').onclick = async () => {
     mostrarMensagemAuth('Carregando seus dados...');
 
     await carregarDadosNuvem();
+await ativarSincronizacaoTempoReal();
 
     document.getElementById('vendeAuth').style.display = 'none';
   } catch (erro) {
