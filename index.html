@@ -350,10 +350,20 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
  <section id="page-visits">
   <div class="section-head"><div><h2>Minha programação</h2><div class="sub">Sua rotina organizada para transformar visitas em vendas.</div></div></div>
   <div class="panel" style="margin-top:12px"><h3>Desempenho das metas</h3><div class="sub">Acompanhe o realizado e o percentual alcançado em cada período.</div><div id="visitPeriodGoals" class="period-goals"></div></div>
-  <div class="toolbar"><div class="switch" id="visitViewModes"><button class="active" data-view="day">Dia</button><button data-view="week">Semana</button><button data-view="fortnight">Quinzena</button><button data-view="month">Mês</button></div><input type="date" id="selectedDate" style="padding:9px;border:1px solid var(--line);border-radius:9px"></div>
-  <div id="dayView"><div class="cards" style="margin-bottom:13px"><div class="stat"><span>Visitas programadas</span><strong id="dayPlanned">0</strong></div><div class="stat"><span>Visitas concluídas</span><strong id="dayDone">0</strong></div><div class="stat"><span>Faltam hoje</span><strong id="dayLeft">0</strong></div></div><div class="client-list" id="todayList"></div></div>
-  <div id="weekView" class="hidden"><div class="week-grid" id="weekGrid"></div></div><div id="fortnightView" class="hidden"><div class="client-list" id="fortnightList"></div></div><div id="monthView" class="hidden"><div class="week-grid" id="monthGrid"></div></div>
-    </section>
+  <div class="toolbar">
+  <select id="scheduleCityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:180px">
+    <option value="">Todas as cidades</option>
+  </select>
+
+  <div class="switch" id="scheduleViewModes">
+    <button class="active" data-view="weekday">Dia da semana</button>
+    <button data-view="city">Por cidade</button>
+  </div>
+</div>
+
+<div id="weekdaySchedule" class="client-list"></div>
+<div id="citySchedule" class="client-list hidden"></div>
+</section>
     <section id="page-clients" class="hidden">
     <div class="section-head"><div><h2>Minha carteira de clientes</h2><div class="sub">Organize sua carteira por cidade e acompanhe cada oportunidade.</div></div><button class="btn gold" id="newClientBtn">+ Cliente</button></div>
   <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
@@ -1013,46 +1023,90 @@ function programacaoCard(c) {
   `;
 }
 
-function renderVisits(){
- const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
- $('dayPlanned').textContent=items.length;$('dayDone').textContent=items.filter(v=>v.done).length;$('dayLeft').textContent=items.filter(v=>!v.done).length;
- 
-const visitasDoDia = db.visits
-  .filter(v => v.date === date)
-  .sort((a,b) => a.date.localeCompare(b.date));
+let activeScheduleView = 'weekday';
 
+function renderVisits() {
+  const filtroCidade = $('scheduleCityFilter').value;
 
-const clientesDoDia = db.clients
-  .filter(c =>
-    c.status === 'active' &&
-    visitasDoDia.some(v => v.clientId === c.id)
-  )
-  .sort((a,b) =>
-    (a.fantasyName || a.name).localeCompare(
-      b.fantasyName || b.name,
-      'pt-BR'
+  const clientes = db.clients
+    .filter(c =>
+      c.status === 'active' &&
+      Number(c.weekday) >= 1 &&
+      Number(c.weekday) <= 5 &&
+      (!filtroCidade || c.city === filtroCidade)
     )
+    .sort((a,b) =>
+      (a.fantasyName || a.name).localeCompare(
+        b.fantasyName || b.name,
+        'pt-BR'
+      )
+    );
+
+  const dias = [
+    [1, 'SEGUNDA-FEIRA'],
+    [2, 'TERÇA-FEIRA'],
+    [3, 'QUARTA-FEIRA'],
+    [4, 'QUINTA-FEIRA'],
+    [5, 'SEXTA-FEIRA']
+  ];
+
+  $('weekdaySchedule').innerHTML = dias.map(([numero, nome]) => {
+    const lista = clientes.filter(c => Number(c.weekday) === numero);
+
+    return `
+      <div class="panel">
+        <h3>${nome} · ${lista.length} cliente(s)</h3>
+        <div class="client-list">
+          ${lista.length
+            ? lista.map(c => programacaoCard(c)).join('')
+            : '<div class="empty">Nenhum cliente neste dia.</div>'
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const cidades = [...new Set(clientes.map(c => c.city).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b, 'pt-BR'));
+
+  $('citySchedule').innerHTML = cidades.map(cidade => {
+    const lista = clientes
+      .filter(c => c.city === cidade)
+      .sort((a,b) =>
+        (a.fantasyName || a.name).localeCompare(
+          b.fantasyName || b.name,
+          'pt-BR'
+        )
+      );
+
+    return `
+      <div class="panel">
+        <h3>${esc(cidade)} · ${lista.length} cliente(s)</h3>
+        <div class="client-list">
+          ${lista.map(c => programacaoCard(c)).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  $('weekdaySchedule').classList.toggle(
+    'hidden',
+    activeScheduleView !== 'weekday'
   );
 
-$('todayList').innerHTML = clientesDoDia.length
-  ? clientesDoDia.map(c => programacaoCard(c)).join('')
-  : '<div class="empty">Nenhuma visita programada para este dia.</div>';
+  $('citySchedule').classList.toggle(
+    'hidden',
+    activeScheduleView !== 'city'
+  );
 
-  
-
- const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
- const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
- $('weekGrid').innerHTML=weekDates.map(d=>{const ds=d.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds),done=vs.filter(v=>v.done).length;return `<div class="day"><b>${d.toLocaleDateString('pt-BR',{weekday:'short'})}</b><small>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small><div class="dot">${vs.length} visita(s)</div><small>${done} concluída(s)</small></div>`}).join('');
- const fortnightDates=Array.from({length:14},(_,i)=>{const d=new Date(base);d.setDate(base.getDate()+i);return d});
- const fortnightVisits=fortnightDates.flatMap(d=>db.visits.filter(v=>v.date===d.toISOString().slice(0,10)));
- $('fortnightList').innerHTML=fortnightVisits.length?fortnightVisits.map(v=>{const c=db.clients.find(x=>x.id===v.clientId);return c?`<div class="client"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · ${new Date(v.date+'T12:00:00').toLocaleDateString('pt-BR')}</div><div class="visit-done">${v.done?'✓ Concluída':'○ Pendente'}</div></div><button class="btn small ${v.done?'light':'gold'}" onclick="toggleVisit('${v.id}')">${v.done?'Desfazer':'Marcar visita'}</button></div>`:''}).join(''):'<div class="empty">Nenhuma visita programada nos próximos 14 dias.</div>';
- const year=base.getFullYear(),month=base.getMonth(),lastDay=new Date(year,month+1,0).getDate(),monthDays=[];
- for(let d=1;d<=lastDay;d++){const dt=new Date(year,month,d,12),ds=dt.toISOString().slice(0,10),vs=db.visits.filter(v=>v.date===ds);monthDays.push(`<div class="day"><b>${d}</b><small>${dt.toLocaleDateString('pt-BR',{weekday:'short'})}</small><div class="dot">${vs.length} visita(s)</div></div>`)}
- $('monthGrid').innerHTML=monthDays.join('');
- ['day','week','fortnight','month'].forEach(mode=>$(mode+'View').classList.toggle('hidden',activeVisitView!==mode));
- document.querySelectorAll('#visitViewModes button').forEach(btn=>btn.classList.toggle('active',btn.dataset.view===activeVisitView));
+  document.querySelectorAll('#scheduleViewModes button')
+    .forEach(btn => {
+      btn.classList.toggle(
+        'active',
+        btn.dataset.view === activeScheduleView
+      );
+    });
 }
-
 function renderCities(){
   $('registeredCities').innerHTML=db.cities.length
     ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
@@ -1566,10 +1620,16 @@ $('confirmSale').onclick=()=>{const c=db.clients.find(x=>x.id===saleTarget),amou
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
-$('selectedDate').value=today();
-$('selectedDate').onchange=renderVisits;
-document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});
+$('scheduleCityFilter').onchange = renderVisits;
 
+document.querySelectorAll('#scheduleViewModes button')
+  .forEach(b => {
+    b.onclick = () => {
+      activeScheduleView = b.dataset.view;
+      renderVisits();
+    };
+  });
+  
 $('newClientBtn').onclick=()=>{
   $('clientForm').scrollIntoView({behavior:'smooth',block:'center'});
   $('bulkClients').focus();
