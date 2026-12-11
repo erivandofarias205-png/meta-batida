@@ -327,11 +327,9 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="hero">
   <div class="hero-card">
     <div class="eyebrow">SUA META DO MÊS</div>
-    <button type="button" class="goal-number" id="goalValue"
-  title="Clique para editar sua meta mensal"
-  style="border:0;background:transparent;color:white;padding:0;cursor:pointer;text-align:left">
+   <div class="goal-number" id="goalValue">
   Defina sua meta
-</button>
+</div>
     <div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
   <div class="hero-card mini-stat"><span>VISITAS REALIZADAS NO MÊS</span><strong id="visitsTotal">0</strong><span><b id="visitsPlanned">0</b> planejadas</span><span>CLIENTES CADASTRADOS</span><strong id="clientsTotal">0</strong></div>
  </div>
@@ -367,7 +365,50 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </button>
 
 </div></section>
- <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
+ <section id="page-goals" class="hidden">
+  <div class="section-head">
+    <div>
+      <h2>Minhas metas</h2>
+      <div class="sub">Defina sua meta e acompanhe seu desempenho.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Meta mensal do vendedor</h3>
+    <div class="field">
+      <label>Quanto você deseja vender neste mês? (R$)</label>
+      <input id="goalInput" type="number" min="1" step="0.01" placeholder="Ex.: 100000">
+    </div>
+    <button class="btn gold" id="saveGoal">Salvar meta mensal</button>
+  </div>
+
+  <div class="panel">
+    <h3>Distribuição das metas</h3>
+    <div class="sub">Metas calculadas considerando somente os dias úteis, de segunda a sexta.</div>
+    <div id="periodGoalCards" class="period-goals"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Metas por cliente</h3>
+    <div id="goalClients" class="client-list"></div>
+  </div>
+    <div class="panel">
+    <h3>Comparativo de vendas</h3>
+    <div class="sub">Compare seu resultado atual com o período anterior.</div>
+
+    <div class="field">
+      <label>Escolha o período</label>
+      <select id="comparisonPeriod">
+        <option value="day">Hoje x dia anterior</option>
+        <option value="week">Semana atual x semana anterior</option>
+        <option value="month">Mês atual x mês anterior</option>
+      </select>
+    </div>
+
+    <div id="comparisonResults"></div>
+  </div>
+</section>
+<footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
 </main>
 <div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
 
@@ -808,12 +849,64 @@ function periodRanges(date=today()){
  };
 }
 function periodGoalItems(date=today()){
- const goal=Math.max(0,Number(db.goal)||0),ranges=periodRanges(date);
+ const goal=Math.max(0,Number(db.goal)||0);
+ const ranges=periodRanges(date);
+
+ const contarDiasUteis=(inicio,fim)=>{
+  let total=0;
+  const d=new Date(inicio+'T12:00:00');
+  const ultimo=new Date(fim+'T12:00:00');
+
+  while(d<=ultimo){
+   const dia=d.getDay();
+   if(dia>=1&&dia<=5)total++;
+   d.setDate(d.getDate()+1);
+  }
+  return total;
+ };
+
+ const [ano,mes]=date.split('-').map(Number);
+ const inicioMes=`${ano}-${String(mes).padStart(2,'0')}-01`;
+ const fimMes=`${ano}-${String(mes).padStart(2,'0')}-${String(new Date(ano,mes,0).getDate()).padStart(2,'0')}`;
+
+ const diasUteisMes=contarDiasUteis(inicioMes,fimMes);
+ const metaDiaria=diasUteisMes?goal/diasUteisMes:0;
+
+ const diaSemana=new Date(date+'T12:00:00').getDay();
+ const metaHoje=diaSemana>=1&&diaSemana<=5?metaDiaria:0;
+
+ const diasUteisSemana=contarDiasUteis(...ranges.week);
+ const diasUteisQuinzena=contarDiasUteis(...ranges.fortnight);
+
  return [
-  {key:'day',label:'Meta diária',target:goal*.05,actual:salesBetween(...ranges.day),note:'5% da meta mensal'},
-  {key:'week',label:'Meta semanal',target:goal*.25,actual:salesBetween(...ranges.week),note:'25% da meta mensal'},
-  {key:'fortnight',label:'Meta quinzenal',target:goal*.50,actual:salesBetween(...ranges.fortnight),note:'50% da meta mensal'},
-  {key:'month',label:'Meta mensal',target:goal,actual:salesBetween(...ranges.month),note:'100% da meta mensal'}
+  {
+   key:'day',
+   label:'Meta diária',
+   target:metaHoje,
+   actual:salesBetween(...ranges.day),
+   note:'Somente segunda a sexta'
+  },
+  {
+   key:'week',
+   label:'Meta semanal',
+   target:metaDiaria*diasUteisSemana,
+   actual:salesBetween(...ranges.week),
+   note:diasUteisSemana+' dia(s) útil(eis) considerado(s)'
+  },
+  {
+   key:'fortnight',
+   label:'Meta quinzenal',
+   target:metaDiaria*diasUteisQuinzena,
+   actual:salesBetween(...ranges.fortnight),
+   note:diasUteisQuinzena+' dia(s) útil(eis) considerado(s)'
+  },
+  {
+   key:'month',
+   label:'Meta mensal',
+   target:goal,
+   actual:salesBetween(...ranges.month),
+   note:diasUteisMes+' dias úteis no mês'
+  }
  ];
 }
 function periodCard(item){
@@ -830,6 +923,86 @@ function renderGoals(){
  $('goalInput').value=db.goal;
  $('periodGoalCards').innerHTML=items.map(periodCard).join('');
  $('goalClients').innerHTML=db.clients.length?db.clients.map(c=>clientCard(c)).join(''):'<div class="empty">Cadastre clientes para acompanhar as metas individuais.</div>';
+}
+function renderComparison(){
+ const period=$('comparisonPeriod')?.value||'day';
+ const hoje=today();
+ const data=new Date(hoje+'T12:00:00');
+
+ const formatar=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ const somarDias=(data,qtd)=>{
+  const d=new Date(data+'T12:00:00');
+  d.setDate(d.getDate()+qtd);
+  return formatar(d);
+ };
+
+ let inicioAtual,fimAtual,inicioAnterior,fimAnterior;
+ let tituloAtual,tituloAnterior;
+
+ if(period==='day'){
+  inicioAtual=fimAtual=hoje;
+  inicioAnterior=fimAnterior=somarDias(hoje,-1);
+  tituloAtual='Hoje';
+  tituloAnterior='Dia anterior';
+ }
+ else if(period==='week'){
+  const diaSemana=(data.getDay()+6)%7;
+  inicioAtual=somarDias(hoje,-diaSemana);
+  fimAtual=hoje;
+  inicioAnterior=somarDias(inicioAtual,-7);
+  fimAnterior=somarDias(fimAtual,-7);
+  tituloAtual='Semana atual';
+  tituloAnterior='Mesmo período da semana anterior';
+ }
+ else{
+  const ano=data.getFullYear();
+  const mes=data.getMonth();
+  const dia=data.getDate();
+
+  inicioAtual=formatar(new Date(ano,mes,1,12));
+  fimAtual=hoje;
+
+  const mesAnterior=new Date(ano,mes-1,1,12);
+  const ultimoDiaAnterior=new Date(ano,mes,0).getDate();
+  const diaAnterior=Math.min(dia,ultimoDiaAnterior);
+
+  inicioAnterior=formatar(mesAnterior);
+  fimAnterior=formatar(new Date(mesAnterior.getFullYear(),mesAnterior.getMonth(),diaAnterior,12));
+
+  tituloAtual='Mês atual';
+  tituloAnterior='Mesmo período do mês anterior';
+ }
+
+ const atual=salesBetween(inicioAtual,fimAtual);
+ const anterior=salesBetween(inicioAnterior,fimAnterior);
+ const diferenca=atual-anterior;
+ const percentual=anterior>0?(diferenca/anterior)*100:null;
+
+ const resultado=diferenca>0?'Aumento nas vendas':diferenca<0?'Queda nas vendas':'Mesmo resultado';
+ const variacao=percentual===null
+  ?(atual>0?'Não havia vendas no período anterior':'Sem variação para calcular')
+  :`${diferenca>0?'+':''}${percentual.toFixed(1)}%`;
+
+ $('comparisonResults').innerHTML=`
+  <div class="cards" style="margin-top:12px">
+   <div class="stat">
+    <span>${tituloAtual}</span>
+    <strong>${money(atual)}</strong>
+   </div>
+   <div class="stat">
+    <span>${tituloAnterior}</span>
+    <strong>${money(anterior)}</strong>
+   </div>
+   <div class="stat">
+    <span>Diferença</span>
+    <strong>${money(Math.abs(diferenca))}</strong>
+   </div>
+  </div>
+  <div class="panel" style="margin-top:10px">
+   <h3>${resultado}</h3>
+   <div class="sub">${variacao} em relação ao período anterior.</div>
+  </div>
+ `;
 }
 let selectedReportCity='Todas';
 function renderReports(){
@@ -869,11 +1042,15 @@ function renderReports(){
  const noSales=filtered.filter(c=>clientMonthSales(c,key)===0).length;
  $('reportInsights').innerHTML=filtered.length?`<div class="cards"><div class="stat"><span>Metas atingidas</span><strong>${achieved}</strong></div><div class="stat"><span>Abaixo da meta</span><strong>${below}</strong></div><div class="stat"><span>Sem vendas</span><strong>${noSales}</strong></div></div><p class="sub" style="margin-top:12px">${below?`Priorize os ${below} cliente(s) que ainda não chegaram a 100%. Confira a recomendação individual no relatório da cidade.`:'Parabéns! Todos os clientes desta seleção atingiram suas metas.'}</p>`:'<div class="sub">Cadastre clientes para começar a receber análises.</div>';
 }
+
 function render(){
   renderHeader();
   renderVisits();
   renderClients();
+  renderGoals();
+  renderComparison();
 }
+
 window.deleteClient = id => {
   const client = db.clients.find(c => c.id === id);
   if (!client) return;
@@ -901,7 +1078,7 @@ window.openSale = id => {
   $('saleModal').classList.add('show');
   $('saleAmount').focus();
 };
-
+if($('comparisonPeriod')) $('comparisonPeriod').onchange=renderComparison;
 if($('saveGoal')) $('saveGoal').onclick=()=>{
  const value=Number($('goalInput').value);
  if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
