@@ -325,7 +325,14 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </div>
 
   <div class="hero">
-  <div class="hero-card"><div class="eyebrow">SUA META DO MÊS</div><div class="goal-number" id="goalValue">R$ 500.000,00</div><div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
+  <div class="hero-card">
+    <div class="eyebrow">SUA META DO MÊS</div>
+    <button type="button" class="goal-number" id="goalValue"
+  title="Clique para editar sua meta mensal"
+  style="border:0;background:transparent;color:white;padding:0;cursor:pointer;text-align:left">
+  Defina sua meta
+</button>
+    <div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
   <div class="hero-card mini-stat"><span>VISITAS REALIZADAS NO MÊS</span><strong id="visitsTotal">0</strong><span><b id="visitsPlanned">0</b> planejadas</span><span>CLIENTES CADASTRADOS</span><strong id="clientsTotal">0</strong></div>
  </div>
 </header>
@@ -465,6 +472,10 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
       <div class="field">
         <label>Meta mensal (R$)</label>
         <input id="clientGoal" type="number" min="0" step="0.01" placeholder="0,00">
+      <div class="field">
+  <label>Quantidade de visitas no mês</label>
+  <input id="clientVisitsPerMonth" type="number" min="1" max="31" step="1" placeholder="Ex.: 2">
+</div>
       </div>
     </div>
 
@@ -477,7 +488,7 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:500000}}catch(e){return {clients:[],visits:[],goal:500000}}};
+const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:0}}catch(e){return {clients:[],visits:[],goal:0}}};
 let db=read(), saleTarget=null;db.cities=Array.isArray(db.cities)?db.cities:[];db.clients.forEach(c=>{if(c.city&&!db.cities.some(x=>x.toLowerCase()===c.city.toLowerCase()))db.cities.push(c.city)});db.clients.forEach(c=>{if(!c.monthGoals)c.monthGoals={};if(!Array.isArray(c.sales))c.sales=[];});
 function save(){localStorage.setItem('vendeMaisData',JSON.stringify(db));render()}
 function monthKey(date=today()){return date.slice(0,7)}
@@ -489,24 +500,38 @@ function monthLabel(key){const [y,m]=key.split('-').map(Number);return new Date(
 function totalSold(){return db.clients.reduce((s,c)=>s+clientMonthSales(c),0)}
 function allVisits(){return db.visits}
 function scheduleClientVisits(c,startDate=today()){
- const start=new Date(startDate+'T12:00:00'),weekday=Number(c.weekday),cadence=c.cadence||'monthly';
- const horizon=new Date(start);horizon.setDate(horizon.getDate()+90);
- let firstMatch=null,lastMonthlyKey='';
- for(let d=new Date(start);d<=horizon;d.setDate(d.getDate()+1)){
-  if(cadence==='daily'||d.getDay()===weekday){
-   if(!firstMatch)firstMatch=new Date(d);
-   let include=false;
-   if(cadence==='daily')include=true;
-   else if(cadence==='weekly')include=true;
-   else if(cadence==='fortnightly')include=Math.floor((d-firstMatch)/86400000/7)%2===0;
-   else if(cadence==='monthly'){
-    const monthKeyHere=`${d.getFullYear()}-${d.getMonth()}`;
-    include=monthKeyHere!==lastMonthlyKey;
-    if(include)lastMonthlyKey=monthKeyHere;
+ const start = new Date(startDate+'T12:00:00');
+ const weekday = Number(c.weekday);
+ const quantidade = Math.max(1, Math.min(31, Number(c.visitsPerMonth) || 1));
+
+ for(let mes=0;mes<3;mes++){
+  const ano = start.getFullYear();
+  const mesAtual = start.getMonth()+mes;
+  const primeiroDia = new Date(ano,mesAtual,1,12);
+  const ultimoDia = new Date(ano,mesAtual+1,0,12);
+  const diasDisponiveis = [];
+
+  for(let d=new Date(primeiroDia);d<=ultimoDia;d.setDate(d.getDate()+1)){
+   if(d.getDay()===weekday && d>=start){
+    diasDisponiveis.push(new Date(d));
    }
-   if(include){
-    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    if(!db.visits.some(v=>v.clientId===c.id&&v.date===ds))db.visits.push({id:crypto.randomUUID(),clientId:c.id,date:ds,done:false});
+  }
+
+  const total = Math.min(quantidade,diasDisponiveis.length);
+
+  for(let i=0;i<total;i++){
+   const indice = Math.floor((i+0.5)*diasDisponiveis.length/total);
+   const d = diasDisponiveis[indice];
+
+   const data = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+   if(!db.visits.some(v=>v.clientId===c.id&&v.date===data)){
+    db.visits.push({
+     id:crypto.randomUUID(),
+     clientId:c.id,
+     date:data,
+     done:false
+    });
    }
   }
  }
@@ -997,6 +1022,7 @@ $('clientInscricaoEstadual').value = c.inscricaoEstadual || '';
   $('clientPhone').value = c.phone || '';
   $('clientEmail').value = c.email || '';
   $('clientGoal').value = currentGoal(c);
+$('clientVisitsPerMonth').value = c.visitsPerMonth || 1;
 
   $('saveClientDetails').textContent =
     editingBasicOnly ? 'Salvar cadastro' : 'Salvar alterações';
@@ -1058,6 +1084,11 @@ c.city = city;
   if (!c.monthGoals) c.monthGoals = {};
 
       const goal = Number($('clientGoal').value) || 0;
+const visitsPerMonth = Number($('clientVisitsPerMonth').value) || 1;
+if (!Number.isInteger(visitsPerMonth) || visitsPerMonth < 1 || visitsPerMonth > 31) {
+  alert('Informe uma quantidade de visitas entre 1 e 31.');
+  return;
+}
 
     if (goal < 0) {
       alert('Informe uma meta válida.');
@@ -1073,6 +1104,7 @@ c.inscricaoEstadual = $('clientInscricaoEstadual').value.trim();
     c.phone = $('clientPhone').value.trim();
     c.email = $('clientEmail').value.trim();
     c.monthGoals[monthKey()] = goal;
+c.visitsPerMonth = visitsPerMonth;
 
   db.visits = db.visits.filter(v =>
     v.clientId !== c.id || v.done || v.date < today()
