@@ -372,12 +372,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
       <button class="close" data-close="clientModal">✕</button>
     </div>
 
-    <p id="clientModalName" class="sub"></p>
-
     <div class="field">
-      <label>Nome fantasia</label>
-      <input id="clientFantasyName" placeholder="Nome conhecido comercialmente">
-    </div>
+  <label>Razão social (nome original)</label>
+  <input id="clientOriginalName" placeholder="Razão social da empresa">
+</div>
+
+<div class="field">
+  <label>Nome fantasia</label>
+  <input id="clientFantasyName" placeholder="Nome conhecido comercialmente">
+</div>
 
     <div class="field">
       <label>Cidade</label>
@@ -939,12 +942,11 @@ window.completeClient = (id) => {
   $('clientModalTitle').textContent =
     editingBasicOnly ? 'Completar cadastro' : 'Alterar cadastro';
 
- $('clientModalName').textContent = 'Nome original: ' + c.name;
-$('clientFantasyName').value = c.fantasyName || '';
+ $('clientOriginalName').value = c.name || '';
 
-  renderCities();
+renderCities();
 
-  $('clientFantasyName').value = c.fantasyName || c.name;
+$('clientFantasyName').value = c.fantasyName || c.name || '';
   $('clientCity').value = c.city || '';
   $('clientNeighborhood').value = c.neighborhood || '';
   $('clientWeekday').value = c.weekday ?? '';
@@ -971,14 +973,15 @@ $('clientInscricaoEstadual').value = c.inscricaoEstadual || '';
 };
 
 $('saveClientDetails').onclick = () => {
-  const name = $('clientFantasyName').value.trim();
-  const city = $('clientCity').value;
-  const neighborhood = $('clientNeighborhood').value.trim();
-  const weekdayValue = $('clientWeekday').value;
-  const status = $('clientStatus').value;
+  const originalName = $('clientOriginalName').value.trim();
+const name = $('clientFantasyName').value.trim();
+const city = $('clientCity').value;
+const neighborhood = $('clientNeighborhood').value.trim();
+const weekdayValue = $('clientWeekday').value;
+const status = $('clientStatus').value;
 
-  if (!name || !city || !neighborhood || weekdayValue === '' || !status) {
-  alert('Preencha nome fantasia, cidade, bairro, dia da visita e situação.');
+  if (!originalName || !name || !city || !neighborhood || weekdayValue === '' || !status) {
+  alert('Preencha razão social, nome fantasia, cidade, bairro, dia da visita e situação.');
   return;
 }
 
@@ -1000,8 +1003,9 @@ $('saveClientDetails').onclick = () => {
     db.clients.push(c);
   }
 
-  c.fantasyName = name;
-  c.city = city;
+  c.name = originalName;
+c.fantasyName = name;
+c.city = city;
   c.neighborhood = neighborhood;
   c.status = status;
   c.weekday = Number(weekdayValue);
