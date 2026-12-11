@@ -489,14 +489,20 @@ function clientCard(c,visit=null){
   const sold=clientMonthSales(c);
   const p=goal?sold/goal*100:0;
 
+  const nomeFantasia=c.fantasyName||c.name;
+  const situacao=c.status==='pending'?'Pendente':
+    c.status==='inactive'?'Inativo':'Ativo';
+
   return `
-<article class="client ${c.status==='pending'?'pending':''}">
-<div>
-        <h3>${esc(c.name)}</h3>
+    <article class="client ${c.status==='pending'?'pending':''}">
+      <div>
+        <h3>${esc(nomeFantasia)}</h3>
+
         <div class="meta">
-          Cidade: ${esc(c.city)} · Bairro: ${esc(c.neighborhood||'Não informado')}
+          Cidade: ${esc(c.city||'Não informada')}
+          · Bairro: ${esc(c.neighborhood||'Não informado')}
           <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
-          <br>Situação: <b>${c.status==='inactive'?'Inativo':c.status==='pending'?'Pendente':'Ativo'}</b>
+          <br>Situação: <b>${situacao}</b>
         </div>
 
         ${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}
@@ -512,27 +518,25 @@ function clientCard(c,visit=null){
 
       <div class="client-right">
         <strong>${p.toFixed(0)}%</strong>
+
         <div class="actions">
-         
           <button class="btn small gold" onclick="completeClient('${c.id}')">
             ${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
           </button>
 
           ${c.status==='active' ? `
-            ${visit ? `<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>` : ''}
+            ${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}
             <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
             <button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button>
           ` : ''}
 
           <button class="btn small" style="background:#d94c4c;color:white" onclick="deleteClient('${c.id}')">Excluir</button>
-
-          </div>
+        </div>
       </div>
     </article>
   `;
 }
-
-function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 let activeVisitView='day';
 function renderVisits(){
  const date=$('selectedDate').value||today(),items=db.visits.filter(v=>v.date===date);
