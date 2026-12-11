@@ -559,8 +559,9 @@ function clientCard(c,visit=null){
           </button>
         ` : `
           <div class="meta">
-            Cidade: ${esc(c.city)}
-            · Bairro: ${esc(c.neighborhood)}
+  Nome fantasia: ${esc(nomeFantasia)}
+  <br>Cidade: ${esc(c.city)}
+  · Bairro: ${esc(c.neighborhood)}
             <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
             <br>Situação: <b>${c.status==='inactive'?'Inativo':'Ativo'}</b>
           </div>
