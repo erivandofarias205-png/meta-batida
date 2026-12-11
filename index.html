@@ -924,8 +924,10 @@ function renderGoals(){
   $('goalInput').value=db.goal;
   $('periodGoalCards').innerHTML=items.map(periodCard).join('');
 
-  $('goalClients').innerHTML=db.clients.length
-    ? db.clients.map(c=>{
+  const clientesAtivos=db.clients.filter(c=>c.status==='active');
+
+$('goalClients').innerHTML=clientesAtivos.length
+    ? clientesAtivos.map(c=>{
         const meta=currentGoal(c);
         const vendido=clientMonthSales(c);
         const percentual=meta>0?(vendido/meta)*100:0;
