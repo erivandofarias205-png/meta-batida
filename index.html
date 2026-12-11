@@ -1015,7 +1015,6 @@ c.inscricaoEstadual = $('clientInscricaoEstadual').value.trim();
     c.phone = $('clientPhone').value.trim();
     c.email = $('clientEmail').value.trim();
     c.monthGoals[monthKey()] = goal;
-  }
 
   db.visits = db.visits.filter(v =>
     v.clientId !== c.id || v.done || v.date < today()
