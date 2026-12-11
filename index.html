@@ -1191,17 +1191,83 @@ function renderReports(){
  if(!cities.includes(selectedReportCity))selectedReportCity='Todas';
  $('reportCityTabs').innerHTML=cities.map(city=>`<button class="${city===selectedReportCity?'active':''}" data-report-city="${esc(city)}">${esc(city)}</button>`).join('');
  $('reportCityTabs').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{selectedReportCity=btn.dataset.reportCity;renderReports()});
- const filtered=selectedReportCity==='Todas'?clients:clients.filter(c=>c.city===selectedReportCity);
- $('cityReport').innerHTML=filtered.length?filtered.map(c=>{
-   const g=goalForMonth(c,key),v=clientMonthSales(c,key),p=g?v/g*100:0;
-   const status=p>=100?'Meta atingida':p>=70?'Quase lá':p>0?'Precisa acelerar':'Sem vendas no mês';
-   const advice=p>=120?'Excelente resultado. Avalie aumentar a meta no próximo mês.':p>=100?'Meta atingida. Considere um pequeno aumento, se houver potencial.':p>=70?'Está perto da meta. Reforce o contato e busque fechar o valor restante.':p>0?'Resultado abaixo da meta. Revise frequência de visitas, mix de produtos e oportunidades abertas.':'Não houve venda registrada. Priorize uma visita ou contato de recuperação.';
-   return `<div class="client" style="margin-bottom:9px"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.city)} · Meta do mês: ${money(g)}</div><div class="client-progress"><i style="width:${Math.min(100,p)}%"></i></div><div class="meta">${money(v)} vendidos · ${p.toFixed(0)}% atingido · faltam ${money(Math.max(0,g-v))}</div><div class="visit-done">${status}</div><div class="sub" style="margin-top:5px">${advice}</div></div><div class="client-right"><strong>${p.toFixed(0)}%</strong></div></div>`;
- }).join(''):'<div class="empty">Não há clientes cadastrados para esta cidade neste mês.</div>';
- const achieved=filtered.filter(c=>goalForMonth(c,key)>0&&clientMonthSales(c,key)>=goalForMonth(c,key)).length;
- const below=filtered.filter(c=>goalForMonth(c,key)>0&&clientMonthSales(c,key)<goalForMonth(c,key)).length;
- const noSales=filtered.filter(c=>clientMonthSales(c,key)===0).length;
- $('reportInsights').innerHTML=filtered.length?`<div class="cards"><div class="stat"><span>Metas atingidas</span><strong>${achieved}</strong></div><div class="stat"><span>Abaixo da meta</span><strong>${below}</strong></div><div class="stat"><span>Sem vendas</span><strong>${noSales}</strong></div></div><p class="sub" style="margin-top:12px">${below?`Priorize os ${below} cliente(s) que ainda não chegaram a 100%. Confira a recomendação individual no relatório da cidade.`:'Parabéns! Todos os clientes desta seleção atingiram suas metas.'}</p>`:'<div class="sub">Cadastre clientes para começar a receber análises.</div>';
+
+const cidadesRelatorio = selectedReportCity === 'Todas'
+  ? cities.filter(c => c !== 'Todas')
+  : [selectedReportCity];
+
+const dadosCidades = cidadesRelatorio.map(cidade => {
+  const clientesCidade = clients.filter(c => c.city === cidade);
+
+  const meta = clientesCidade.reduce(
+    (total, c) => total + goalForMonth(c, key), 0
+  );
+
+  const vendido = clientesCidade.reduce(
+    (total, c) => total + clientMonthSales(c, key), 0
+  );
+
+  const percentual = meta > 0 ? vendido / meta * 100 : 0;
+  const falta = Math.max(0, meta - vendido);
+
+  return { cidade, meta, vendido, percentual, falta };
+});
+
+$('cityReport').innerHTML = dadosCidades.length
+  ? dadosCidades.map(c => `
+      <article class="client" style="margin-bottom:9px">
+        <div>
+          <h3>${esc(c.cidade)}</h3>
+          <div class="meta">Meta da cidade: ${money(c.meta)}</div>
+
+          <div class="client-progress">
+            <i style="width:${Math.min(100,c.percentual)}%"></i>
+          </div>
+
+          <div class="meta">
+            ${money(c.vendido)} vendidos ·
+            ${c.percentual.toFixed(0)}% atingido ·
+            faltam ${money(c.falta)}
+          </div>
+        </div>
+
+        <div class="client-right">
+          <strong>${c.percentual.toFixed(0)}%</strong>
+        </div>
+      </article>
+    `).join('')
+  : '<div class="empty">Nenhuma cidade com clientes cadastrados neste mês.</div>';
+
+const atingidas = dadosCidades.filter(c =>
+  c.meta > 0 && c.vendido >= c.meta
+).length;
+
+const abaixo = dadosCidades.filter(c =>
+  c.meta > 0 && c.vendido < c.meta
+).length;
+
+const semVendas = dadosCidades.filter(c =>
+  c.vendido === 0
+).length;
+
+$('reportInsights').innerHTML = dadosCidades.length
+  ? `
+    <div class="cards">
+      <div class="stat">
+        <span>Cidades com meta atingida</span>
+        <strong>${atingidas}</strong>
+      </div>
+      <div class="stat">
+        <span>Cidades abaixo da meta</span>
+        <strong>${abaixo}</strong>
+      </div>
+      <div class="stat">
+        <span>Cidades sem vendas</span>
+        <strong>${semVendas}</strong>
+      </div>
+    </div>
+  `
+  : '<div class="sub">Cadastre clientes para começar a receber análises.</div>';
 }
 
 function exportMonthlyReport(){
