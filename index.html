@@ -965,6 +965,15 @@ if (btnReenviar) {
     btnReenviar.disabled = false;
   };
 }
+  
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('VENDE+ pronto para instalação'))
+      .catch(error => console.error('Erro no aplicativo:', error));
+  });
+}
+
 </script>
 </body>
 </html>
