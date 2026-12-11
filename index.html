@@ -390,6 +390,9 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 
   <div class="panel">
     <h3>Metas por cliente</h3>
+
+    <div id="goalAllocationSummary" style="margin-bottom:15px"></div>
+    
     <div id="goalClients" class="client-list"></div>
   </div>
     <div class="panel">
@@ -925,7 +928,28 @@ function renderGoals(){
   $('periodGoalCards').innerHTML=items.map(periodCard).join('');
 
   const clientesAtivos=db.clients.filter(c=>c.status==='active');
+const metaGeral=Number(db.goal)||0;
+const metaDistribuida=clientesAtivos.reduce(
+  (total,c)=>total+currentGoal(c),0
+);
+const faltaDistribuir=Math.max(0,metaGeral-metaDistribuida);
 
+$('goalAllocationSummary').innerHTML=`
+  <div class="cards">
+    <div class="stat">
+      <span>Meta geral</span>
+      <strong>${money(metaGeral)}</strong>
+    </div>
+    <div class="stat">
+      <span>Meta distribuída</span>
+      <strong>${money(metaDistribuida)}</strong>
+    </div>
+    <div class="stat">
+      <span>Falta distribuir</span>
+      <strong>${money(faltaDistribuir)}</strong>
+    </div>
+  </div>
+`;
 $('goalClients').innerHTML=clientesAtivos.length
     ? clientesAtivos.map(c=>{
         const meta=currentGoal(c);
