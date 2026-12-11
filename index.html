@@ -520,18 +520,19 @@ function renderHeader(){
  $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
 }
 
-function clientCard(c,visit=null){
+function clientCard(c,visit=null,somenteVisualizacao=false){
   const goal=currentGoal(c);
   const sold=clientMonthSales(c);
   const p=goal?sold/goal*100:0;
   const nomeFantasia=c.fantasyName||c.name;
 
-  const mostrarCampos =
+    const mostrarCampos = !somenteVisualizacao && (
     c.status==='pending' ||
     !c.city ||
     !c.neighborhood ||
     c.weekday===undefined ||
-    c.weekday===null;
+    c.weekday===null
+  );
 
   const cidades=db.cities.slice().sort().map(city=>
     `<option value="${esc(city)}" ${c.city===city?'selected':''}>${esc(city)}</option>`
@@ -617,19 +618,21 @@ function clientCard(c,visit=null){
 
       <div class="client-right">
         <strong>${p.toFixed(0)}%</strong>
-        <div class="actions">
-          <button class="btn small gold" onclick="completeClient('${c.id}')">
-            ${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
-          </button>
+               ${somenteVisualizacao ? '' : `
+          <div class="actions">
+            <button class="btn small gold" onclick="completeClient('${c.id}')">
+              ${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
+            </button>
 
-          ${c.status==='active' ? `
-            ${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}
-            <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
-            <button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button>
-          ` : ''}
+            ${c.status==='active' ? `
+              ${visit?`<button class="btn small ${visit.done?'light':'gold'}" onclick="toggleVisit('${visit.id}')">${visit.done?'Desfazer':'Marcar visita'}</button>`:''}
+              <button class="btn small" onclick="openSale('${c.id}')">+ Venda</button>
+              <button class="btn small light" onclick="adjustGoal('${c.id}')">Ajustar meta</button>
+            ` : ''}
 
-          <button class="btn small" style="background:#d94c4c;color:white" onclick="deleteClient('${c.id}')">Excluir</button>
-        </div>
+            <button class="btn small" style="background:#d94c4c;color:white" onclick="deleteClient('${c.id}')">Excluir</button>
+          </div>
+        `}
       </div>
     </article>
   `;
@@ -670,7 +673,7 @@ const grupos = diasSemana.map(([dia,nome]) => {
     <div class="panel">
       <h3>${nome} — ${clientes.length} cliente(s)</h3>
       <div class="client-list">
-        ${clientes.map(c=>clientCard(c)).join('')}
+       ${clientes.map(c=>clientCard(c,null,true)).join('')}
       </div>
     </div>
   ` : '';
@@ -687,7 +690,7 @@ $('todayList').innerHTML = db.clients.length
       <div class="panel">
         <h3>SEM DIA DEFINIDO — ${semDia.length} cliente(s)</h3>
         <div class="client-list">
-          ${semDia.map(c=>clientCard(c)).join('')}
+         ${semDia.map(c=>clientCard(c,null,true)).join('')}
         </div>
       </div>
     ` : '')
