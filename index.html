@@ -395,6 +395,17 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
       <hr>
       <h3>Dados complementares</h3>
 
+<div class="form-grid">
+  <div class="field">
+    <label>CEP</label>
+    <input id="clientCep" placeholder="00000-000">
+  </div>
+  <div class="field">
+    <label>Inscrição Estadual</label>
+    <input id="clientInscricaoEstadual" placeholder="Inscrição Estadual">
+  </div>
+</div>
+
       <div class="field">
         <label>Endereço completo</label>
         <input id="clientAddress" placeholder="Rua ou avenida">
@@ -518,6 +529,7 @@ function clientCard(c,visit=null){
     <article class="client ${c.status==='pending'?'pending':''}">
       <div>
         <h3>${esc(nomeFantasia)}</h3>
+<div class="meta">Nome original: ${esc(c.name)}</div>
 
         ${mostrarCampos ? `
           <div class="form-grid">
@@ -855,7 +867,6 @@ window.saveInlineClient = (id) => {
     return;
   }
 
-  c.name = name;
   c.fantasyName = name;
   c.city = city;
   c.neighborhood = neighborhood;
@@ -906,7 +917,8 @@ window.completeClient = (id) => {
   $('clientModalTitle').textContent =
     editingBasicOnly ? 'Completar cadastro' : 'Alterar cadastro';
 
-  $('clientModalName').textContent = 'Cliente: ' + c.name;
+ $('clientModalName').textContent = 'Nome original: ' + c.name;
+$('clientFantasyName').value = c.fantasyName || '';
 
   renderCities();
 
@@ -918,11 +930,13 @@ window.completeClient = (id) => {
   c.status === 'pending' ? '' :
   c.status === 'inactive' ? 'inactive' : 'active';
 
-  $('clientExtraFields').classList.toggle('hidden', editingBasicOnly);
+  $('clientExtraFields').classList.remove('hidden');
 
   $('clientAddress').value = c.address || '';
   $('clientNumber').value = c.number || '';
   $('clientComplement').value = c.complement || '';
+  $('clientCep').value = c.cep || '';
+$('clientInscricaoEstadual').value = c.inscricaoEstadual || '';
   $('clientCnpj').value = c.cnpj || '';
   $('clientPhone').value = c.phone || '';
   $('clientEmail').value = c.email || '';
@@ -964,7 +978,6 @@ $('saveClientDetails').onclick = () => {
     db.clients.push(c);
   }
 
-  c.name = name;
   c.fantasyName = name;
   c.city = city;
   c.neighborhood = neighborhood;
@@ -986,8 +999,7 @@ $('saveClientDetails').onclick = () => {
   if (!Array.isArray(c.sales)) c.sales = [];
   if (!c.monthGoals) c.monthGoals = {};
 
-  if (!editingBasicOnly) {
-    const goal = Number($('clientGoal').value) || 0;
+      const goal = Number($('clientGoal').value) || 0;
 
     if (goal < 0) {
       alert('Informe uma meta válida.');
@@ -998,6 +1010,8 @@ $('saveClientDetails').onclick = () => {
     c.number = $('clientNumber').value.trim();
     c.complement = $('clientComplement').value.trim();
     c.cnpj = $('clientCnpj').value.trim();
+    c.cep = $('clientCep').value.trim();
+c.inscricaoEstadual = $('clientInscricaoEstadual').value.trim();
     c.phone = $('clientPhone').value.trim();
     c.email = $('clientEmail').value.trim();
     c.monthGoals[monthKey()] = goal;
