@@ -324,6 +324,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="month" id="monthLabel"></div>
 </div>
 
+<div style="display:flex;justify-content:flex-end;margin-top:12px">
+  <button
+    id="btnSair"
+    type="button"
+    style="background:#d94c4c;color:white;border:0;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer">
+    ↪ SAIR
+  </button>
+</div>
+
   <div class="hero">
   <div class="hero-card">
     <div class="eyebrow">SUA META DO MÊS</div>
@@ -641,6 +650,45 @@ async function sincronizarDadosNuvem() {
   if (error) {
     console.error('Erro ao sincronizar VENDE+:', error);
   }
+}
+
+let canalTempoRealVende = null;
+
+async function ativarSincronizacaoTempoReal() {
+  const { data: userData, error } =
+    await window.vendeSupabase.auth.getUser();
+
+  if (error || !userData.user) return;
+
+  if (canalTempoRealVende) {
+    await window.vendeSupabase.removeChannel(canalTempoRealVende);
+  }
+
+  canalTempoRealVende = window.vendeSupabase
+    .channel('vende-mais-sincronizacao')
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'vende_mais_dados',
+        filter: 'user_id=eq.' + userData.user.id
+      },
+      (payload) => {
+        if (!payload.new || !payload.new.dados) return;
+
+        db = payload.new.dados;
+
+        db.clients = Array.isArray(db.clients) ? db.clients : [];
+        db.visits = Array.isArray(db.visits) ? db.visits : [];
+        db.cities = Array.isArray(db.cities) ? db.cities : [];
+
+        localStorage.setItem('vendeMaisData', JSON.stringify(db));
+
+        render();
+      }
+    )
+    .subscribe();
 }
 
 function monthKey(date=today()){return date.slice(0,7)}
@@ -989,8 +1037,7 @@ $('todayList').innerHTML = clientesDoDia.length
   ? clientesDoDia.map(c => programacaoCard(c)).join('')
   : '<div class="empty">Nenhuma visita programada para este dia.</div>';
 
-  : '<div class="empty">Nenhum cliente ativo cadastrado.</div>';
-
+  
 
  const base=new Date(date+'T12:00:00'),monday=new Date(base);monday.setDate(base.getDate()-((base.getDay()+6)%7));
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d});
@@ -1805,6 +1852,22 @@ const authMsg = document.getElementById('vendeAuthMsg');
 function mostrarMensagemAuth(texto) {
   authMsg.textContent = texto;
 }
+
+document.getElementById('btnSair').onclick = async () => {
+  const confirmar = confirm('Deseja realmente sair do VENDE+?');
+
+  if (!confirmar) return;
+
+  const { error } = await window.vendeSupabase.auth.signOut();
+
+  if (error) {
+    alert('Erro ao sair: ' + error.message);
+    return;
+  }
+
+  document.getElementById('vendeAuth').style.display = 'flex';
+  mostrarMensagemAuth('Você saiu da sua conta. Entre novamente quando quiser.');
+};
 
 document.getElementById('authCadastrar').onclick = async () => {
   const nome = document.getElementById('authNome').value.trim();
