@@ -484,12 +484,18 @@ function renderHeader(){
  $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
 }
 
-
 function clientCard(c,visit=null){
   const goal=currentGoal(c);
   const sold=clientMonthSales(c);
   const p=goal?sold/goal*100:0;
   const nomeFantasia=c.fantasyName||c.name;
+
+  const mostrarCampos =
+    c.status==='pending' ||
+    !c.city ||
+    !c.neighborhood ||
+    c.weekday===undefined ||
+    c.weekday===null;
 
   const cidades=db.cities.slice().sort().map(city=>
     `<option value="${esc(city)}" ${c.city===city?'selected':''}>${esc(city)}</option>`
@@ -513,43 +519,52 @@ function clientCard(c,visit=null){
       <div>
         <h3>${esc(nomeFantasia)}</h3>
 
-        <div class="form-grid">
-          <div class="field">
-            <label>Nome fantasia</label>
-            <input id="inlineName_${c.id}" value="${esc(nomeFantasia)}">
+        ${mostrarCampos ? `
+          <div class="form-grid">
+            <div class="field">
+              <label>Nome fantasia</label>
+              <input id="inlineName_${c.id}" value="${esc(nomeFantasia)}">
+            </div>
+
+            <div class="field">
+              <label>Cidade</label>
+              <select id="inlineCity_${c.id}">
+                <option value="">Selecione a cidade</option>
+                ${cidades}
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Bairro</label>
+              <input id="inlineNeighborhood_${c.id}" value="${esc(c.neighborhood||'')}" placeholder="Digite o bairro">
+            </div>
+
+            <div class="field">
+              <label>Dia da visita</label>
+              <select id="inlineWeekday_${c.id}">${dias}</select>
+            </div>
+
+            <div class="field">
+              <label>Situação</label>
+              <select id="inlineStatus_${c.id}">
+                <option value="">Selecione</option>
+                <option value="active" ${c.status==='active'?'selected':''}>Ativo</option>
+                <option value="inactive" ${c.status==='inactive'?'selected':''}>Inativo</option>
+              </select>
+            </div>
           </div>
 
-          <div class="field">
-            <label>Cidade</label>
-            <select id="inlineCity_${c.id}">
-              <option value="">Selecione a cidade</option>
-              ${cidades}
-            </select>
+          <button class="btn small gold" onclick="saveInlineClient('${c.id}')">
+            Salvar cadastro
+          </button>
+        ` : `
+          <div class="meta">
+            Cidade: ${esc(c.city)}
+            · Bairro: ${esc(c.neighborhood)}
+            <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
+            <br>Situação: <b>${c.status==='inactive'?'Inativo':'Ativo'}</b>
           </div>
-
-          <div class="field">
-            <label>Bairro</label>
-            <input id="inlineNeighborhood_${c.id}" value="${esc(c.neighborhood||'')}" placeholder="Digite o bairro">
-          </div>
-
-          <div class="field">
-            <label>Dia da visita</label>
-            <select id="inlineWeekday_${c.id}">${dias}</select>
-          </div>
-
-          <div class="field">
-            <label>Situação</label>
-            <select id="inlineStatus_${c.id}">
-              <option value="">Selecione</option>
-              <option value="active" ${c.status==='active'?'selected':''}>Ativo</option>
-              <option value="inactive" ${c.status==='inactive'?'selected':''}>Inativo</option>
-            </select>
-          </div>
-        </div>
-
-        <button class="btn small gold" onclick="saveInlineClient('${c.id}')">
-          Salvar cadastro
-        </button>
+        `}
 
         ${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}
 
@@ -566,7 +581,7 @@ function clientCard(c,visit=null){
         <strong>${p.toFixed(0)}%</strong>
         <div class="actions">
           <button class="btn small gold" onclick="completeClient('${c.id}')">
-            Alterar cadastro
+            ${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
           </button>
 
           ${c.status==='active' ? `
@@ -581,6 +596,7 @@ function clientCard(c,visit=null){
     </article>
   `;
 }
+
   function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 let activeVisitView='day';
 function renderVisits(){
