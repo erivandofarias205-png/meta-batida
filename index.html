@@ -53,6 +53,24 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </head>
 <body>
  
+<button id="btnInstalarVende" style="
+  display:none;
+  position:fixed;
+  right:18px;
+  bottom:20px;
+  z-index:9999;
+  background:#e8b943;
+  color:#17212e;
+  border:0;
+  border-radius:12px;
+  padding:14px 20px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 15px #0003;
+">
+  ⬇ INSTALAR VENDE+
+</button>
+
 <style>
 #vendeAuth {
   position:fixed;
@@ -971,6 +989,55 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js')
       .then(() => console.log('VENDE+ pronto para instalação'))
       .catch(error => console.error('Erro no aplicativo:', error));
+  });
+}
+
+let promptInstalacaoVende = null;
+
+const btnInstalarVende = document.getElementById('btnInstalarVende');
+
+function mostrarBotaoInstalar() {
+  if (btnInstalarVende) {
+    btnInstalarVende.style.display = 'block';
+  }
+}
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  promptInstalacaoVende = event;
+  mostrarBotaoInstalar();
+});
+
+const navegadorIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const instalado = window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+
+if (navegadorIOS && !instalado) {
+  mostrarBotaoInstalar();
+}
+
+if (instalado && btnInstalarVende) {
+  btnInstalarVende.style.display = 'none';
+}
+
+if (btnInstalarVende) {
+  btnInstalarVende.addEventListener('click', async () => {
+    if (promptInstalacaoVende) {
+      promptInstalacaoVende.prompt();
+
+      await promptInstalacaoVende.userChoice;
+
+      promptInstalacaoVende = null;
+      btnInstalarVende.style.display = 'none';
+      return;
+    }
+
+    if (navegadorIOS) {
+      alert('Para instalar o VENDE+: abra este site no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.');
+      return;
+    }
+
+    alert('Para instalar, abra o VENDE+ no Chrome ou Edge e procure a opção Instalar VENDE+ no menu do navegador.');
   });
 }
 
