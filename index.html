@@ -578,7 +578,71 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:0}}catch(e){return {clients:[],visits:[],goal:0}}};
 let db=read(), saleTarget=null;db.cities=Array.isArray(db.cities)?db.cities:[];db.clients.forEach(c=>{if(c.city&&!db.cities.some(x=>x.toLowerCase()===c.city.toLowerCase()))db.cities.push(c.city)});db.clients.forEach(c=>{if(!c.monthGoals)c.monthGoals={};if(!Array.isArray(c.sales))c.sales=[];});
-function save(){localStorage.setItem('vendeMaisData',JSON.stringify(db));render()}
+function save() {
+  localStorage.setItem('vendeMaisData', JSON.stringify(db));
+  render();
+
+  sincronizarDadosNuvem();
+}
+
+async function carregarDadosNuvem() {
+  const { data: userData, error: userError } =
+    await window.vendeSupabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) throw new Error('Usuário não autenticado.');
+
+  const userId = userData.user.id;
+
+  const { data, error } = await window.vendeSupabase
+    .from('vende_mais_dados')
+    .select('dados')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (data && data.dados) {
+    db = data.dados;
+    db.clients = Array.isArray(db.clients) ? db.clients : [];
+    db.visits = Array.isArray(db.visits) ? db.visits : [];
+    db.cities = Array.isArray(db.cities) ? db.cities : [];
+
+    localStorage.setItem('vendeMaisData', JSON.stringify(db));
+  } else {
+    const { error: saveError } = await window.vendeSupabase
+      .from('vende_mais_dados')
+      .insert({
+        user_id: userId,
+        dados: db
+      });
+
+    if (saveError) throw saveError;
+  }
+
+  render();
+}
+
+async function sincronizarDadosNuvem() {
+  const { data: userData, error: userError } =
+    await window.vendeSupabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!userData.user) return;
+
+  const { error } = await window.vendeSupabase
+    .from('vende_mais_dados')
+    .upsert({
+      user_id: userData.user.id,
+      dados: db,
+      updated_at: new Date().toISOString()
+    });
+
+  if (error) {
+    console.error('Erro ao sincronizar VENDE+:', error);
+  }
+}
+
 function monthKey(date=today()){return date.slice(0,7)}
 function goalForMonth(c,key){const entries=Object.entries(c.monthGoals||{}).filter(([k])=>k<=key).sort((a,b)=>a[0].localeCompare(b[0]));if(entries.length)return Number(entries[entries.length-1][1])||0;return Number(c.goal)||0}
 function currentGoal(c){const key=monthKey();if(!c.monthGoals)c.monthGoals={};if(c.monthGoals[key]===undefined)c.monthGoals[key]=goalForMonth(c,key);return Number(c.monthGoals[key])||0}
@@ -1826,6 +1890,7 @@ document.getElementById('salvarNovaSenha').onclick = async () => {
   document.getElementById('vendeAuth').style.display = 'none';
 };
 
+
 document.getElementById('authEntrar').onclick = async () => {
   const email = document.getElementById('authEmail').value.trim();
   const senha = document.getElementById('authSenha').value;
@@ -1847,7 +1912,15 @@ document.getElementById('authEntrar').onclick = async () => {
     return;
   }
 
-  document.getElementById('vendeAuth').style.display = 'none';
+  try {
+    mostrarMensagemAuth('Carregando seus dados...');
+
+    await carregarDadosNuvem();
+
+    document.getElementById('vendeAuth').style.display = 'none';
+  } catch (erro) {
+    mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
+  }
 };
 
 (async () => {
@@ -1859,8 +1932,16 @@ document.getElementById('authEntrar').onclick = async () => {
   }
 
   if (data.session) {
+  try {
+    mostrarMensagemAuth('Carregando seus dados...');
+
+    await carregarDadosNuvem();
+
     document.getElementById('vendeAuth').style.display = 'none';
+  } catch (erro) {
+    mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
   }
+}
 })();
 
 render();
