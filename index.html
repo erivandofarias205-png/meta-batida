@@ -116,7 +116,29 @@ nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}n
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}.panel h3{margin:0 0 12px;font-size:15px}.field{display:grid;gap:5px;margin-bottom:11px}.field label{font-size:12px;font-weight:800;color:#536174}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #dce2e9;border-radius:9px;font:inherit;background:white}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.hidden{display:none!important}
 .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.day{background:white;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:105px}.day b{font-size:12px}.day small{display:block;color:var(--muted);margin:5px 0}.day .dot{font-size:11px;color:var(--green);font-weight:800}
 footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
-.modal-back{position:fixed;inset:0;background:#0b1524a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{background:white;border-radius:18px;padding:19px;width:min(430px,100%);box-shadow:0 20px 60px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-head h3{margin:0}.close{border:0;background:#eef1f5;border-radius:8px;padding:7px 10px;cursor:pointer}
+.modal-back{position:fixed;inset:0;background:#0b1524a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}
+.modal{
+  background:white;
+  border-radius:18px;
+  padding:19px;
+  width:min(430px,100%);
+  max-height:calc(100vh - 36px);
+  overflow-y:auto;
+  box-shadow:0 20px 60px #0003;
+}
+
+.modal-head{
+  position:sticky;
+  top:-19px;
+  z-index:10;
+  background:white;
+  padding:10px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
 @media(max-width:720px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}.client{grid-template-columns:1fr}.client-right{text-align:left}.actions{justify-content:flex-start}.top{align-items:flex-start}.goal-number{font-size:27px}}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
