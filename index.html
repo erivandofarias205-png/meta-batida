@@ -1443,19 +1443,9 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
 $('selectedDate').value=today();
-$('visitDate').value=today();
 $('selectedDate').onchange=renderVisits;
 document.querySelectorAll('#visitViewModes button').forEach(b=>b.onclick=()=>{activeVisitView=b.dataset.view;renderVisits()});
-$('addVisit').onclick=()=>{const clientId=$('visitClient').value,date=$('visitDate').value;if(!clientId||!date){alert('Cadastre um cliente e escolha a data.');return}
-const exists=db.visits.some(v=>v.clientId===clientId&&v.date===date);
 
-if(exists){
-  alert('Este cliente já tem uma visita programada para essa data.');
-  return;
-}
-
-db.visits.push({id:crypto.randomUUID(),clientId,date,done:false});
-$('selectedDate').value=date;save()};
 $('newClientBtn').onclick=()=>{
   $('clientForm').scrollIntoView({behavior:'smooth',block:'center'});
   $('bulkClients').focus();
