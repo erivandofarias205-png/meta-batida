@@ -10,18 +10,31 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif!important;color:var(--text)}
 header{background:linear-gradient(135deg,var(--navy),#203954);color:white;padding:22px max(18px,calc((100% - 1120px)/2)) 18px}
 
+
 .top {
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  min-height:auto;
-  padding:0;
-  gap:20px;
+  display:block;
+  position:relative;
+  margin-top:-22px;
+  margin-left:calc(-1 * max(18px, (100% - 1120px) / 2));
+  margin-right:calc(-1 * max(18px, (100% - 1120px) / 2));
 }
 
 .marca-topo {
-  width:auto;
-  text-align:left;
+  width:100%;
+  margin:0;
+}
+
+.marca-topo img {
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.month {
+  position:absolute;
+  top:12px;
+  right:18px;
+  z-index:2;
 }
 
 .brand {
@@ -53,15 +66,6 @@ header{background:linear-gradient(135deg,var(--navy),#203954);color:white;paddin
   margin:0;
   font-size:12px;
   font-weight:900;
-}
-
-.month {
-  position:static;
-  font-size:12px;
-  color:#d8e1ec;
-  text-align:right;
-  white-space:nowrap;
-  padding-top:5px;
 }
 
 @media(max-width:600px) {
