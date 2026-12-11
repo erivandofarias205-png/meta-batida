@@ -392,21 +392,12 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     <h3>Metas por cliente</h3>
 
     <div id="goalAllocationSummary" style="margin-bottom:15px"></div>
-    
+
     <div id="goalClients" class="client-list"></div>
   </div>
     <div class="panel">
     <h3>Comparativo de vendas</h3>
     <div class="sub">Compare seu resultado atual com o período anterior.</div>
-
-    <div class="field">
-      <label>Escolha o período</label>
-      <select id="comparisonPeriod">
-        <option value="day">Hoje x dia anterior</option>
-        <option value="week">Semana atual x semana anterior</option>
-        <option value="month">Mês atual x mês anterior</option>
-      </select>
-    </div>
 
     <div id="comparisonResults"></div>
   </div>
@@ -982,86 +973,143 @@ $('goalClients').innerHTML=clientesAtivos.length
       }).join('')
     : '<div class="empty">Cadastre clientes para definir suas metas individuais.</div>';
 }
+
 function renderComparison(){
- const period=$('comparisonPeriod')?.value||'day';
- const hoje=today();
- const data=new Date(hoje+'T12:00:00');
+  const hoje=today();
+  const data=new Date(hoje+'T12:00:00');
 
- const formatar=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
- const somarDias=(data,qtd)=>{
-  const d=new Date(data+'T12:00:00');
-  d.setDate(d.getDate()+qtd);
-  return formatar(d);
- };
+  const formatar=d=>
+    `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
- let inicioAtual,fimAtual,inicioAnterior,fimAnterior;
- let tituloAtual,tituloAnterior;
+  const somarDias=(data,qtd)=>{
+    const d=new Date(data+'T12:00:00');
+    d.setDate(d.getDate()+qtd);
+    return formatar(d);
+  };
 
- if(period==='day'){
-  inicioAtual=fimAtual=hoje;
-  inicioAnterior=fimAnterior=somarDias(hoje,-1);
-  tituloAtual='Hoje';
-  tituloAnterior='Dia anterior';
- }
- else if(period==='week'){
-  const diaSemana=(data.getDay()+6)%7;
-  inicioAtual=somarDias(hoje,-diaSemana);
-  fimAtual=hoje;
-  inicioAnterior=somarDias(inicioAtual,-7);
-  fimAnterior=somarDias(fimAtual,-7);
-  tituloAtual='Semana atual';
-  tituloAnterior='Mesmo período da semana anterior';
- }
- else{
-  const ano=data.getFullYear();
-  const mes=data.getMonth();
-  const dia=data.getDate();
+  const inicioSemana=new Date(data);
+  inicioSemana.setDate(data.getDate()-((data.getDay()+6)%7));
 
-  inicioAtual=formatar(new Date(ano,mes,1,12));
-  fimAtual=hoje;
+  const inicioMes=new Date(data.getFullYear(),data.getMonth(),1,12);
+  const mesAnterior=new Date(data.getFullYear(),data.getMonth()-1,1,12);
+  const diaAnterior=Math.min(
+    data.getDate(),
+    new Date(data.getFullYear(),data.getMonth(),0).getDate()
+  );
 
-  const mesAnterior=new Date(ano,mes-1,1,12);
-  const ultimoDiaAnterior=new Date(ano,mes,0).getDate();
-  const diaAnterior=Math.min(dia,ultimoDiaAnterior);
+  const periodos=[
+    {
+      titulo:'Hoje x ontem',
+      atualInicio:hoje,
+      atualFim:hoje,
+      anteriorInicio:somarDias(hoje,-1),
+      anteriorFim:somarDias(hoje,-1),
+      atualNome:'Hoje',
+      anteriorNome:'Ontem'
+    },
+    {
+      titulo:'Últimos 7 dias x 7 dias anteriores',
+      atualInicio:somarDias(hoje,-6),
+      atualFim:hoje,
+      anteriorInicio:somarDias(hoje,-13),
+      anteriorFim:somarDias(hoje,-7),
+      atualNome:'Últimos 7 dias',
+      anteriorNome:'7 dias anteriores'
+    },
+    {
+      titulo:'Últimos 30 dias x 30 dias anteriores',
+      atualInicio:somarDias(hoje,-29),
+      atualFim:hoje,
+      anteriorInicio:somarDias(hoje,-59),
+      anteriorFim:somarDias(hoje,-30),
+      atualNome:'Últimos 30 dias',
+      anteriorNome:'30 dias anteriores'
+    },
+    {
+      titulo:'Semana atual x semana anterior',
+      atualInicio:formatar(inicioSemana),
+      atualFim:hoje,
+      anteriorInicio:somarDias(formatar(inicioSemana),-7),
+      anteriorFim:somarDias(hoje,-7),
+      atualNome:'Semana atual',
+      anteriorNome:'Semana anterior'
+    },
+    {
+      titulo:'Mês atual x mês anterior',
+      atualInicio:formatar(inicioMes),
+      atualFim:hoje,
+      anteriorInicio:formatar(mesAnterior),
+      anteriorFim:formatar(new Date(
+        mesAnterior.getFullYear(),
+        mesAnterior.getMonth(),
+        diaAnterior,
+        12
+      )),
+      atualNome:'Mês atual',
+      anteriorNome:'Mesmo período anterior'
+    }
+  ];
 
-  inicioAnterior=formatar(mesAnterior);
-  fimAnterior=formatar(new Date(mesAnterior.getFullYear(),mesAnterior.getMonth(),diaAnterior,12));
+  $('comparisonResults').innerHTML=periodos.map(p=>{
+    const atual=salesBetween(p.atualInicio,p.atualFim);
+    const anterior=salesBetween(p.anteriorInicio,p.anteriorFim);
+    const maior=Math.max(atual,anterior,1);
+    const diferenca=atual-anterior;
+    const variacao=anterior>0
+      ?(diferenca/anterior)*100
+      :null;
 
-  tituloAtual='Mês atual';
-  tituloAnterior='Mesmo período do mês anterior';
- }
+    const situacao=diferenca>0
+      ?'Aumento nas vendas'
+      :diferenca<0
+      ?'Queda nas vendas'
+      :'Mesmo resultado';
 
- const atual=salesBetween(inicioAtual,fimAtual);
- const anterior=salesBetween(inicioAnterior,fimAnterior);
- const diferenca=atual-anterior;
- const percentual=anterior>0?(diferenca/anterior)*100:null;
+    const larguraAtual=(atual/maior)*100;
+    const larguraAnterior=(anterior/maior)*100;
 
- const resultado=diferenca>0?'Aumento nas vendas':diferenca<0?'Queda nas vendas':'Mesmo resultado';
- const variacao=percentual===null
-  ?(atual>0?'Não havia vendas no período anterior':'Sem variação para calcular')
-  :`${diferenca>0?'+':''}${percentual.toFixed(1)}%`;
+    return `
+      <div class="panel" style="margin-top:14px;padding:16px">
+        <h3>${p.titulo}</h3>
 
- $('comparisonResults').innerHTML=`
-  <div class="cards" style="margin-top:12px">
-   <div class="stat">
-    <span>${tituloAtual}</span>
-    <strong>${money(atual)}</strong>
-   </div>
-   <div class="stat">
-    <span>${tituloAnterior}</span>
-    <strong>${money(anterior)}</strong>
-   </div>
-   <div class="stat">
-    <span>Diferença</span>
-    <strong>${money(Math.abs(diferenca))}</strong>
-   </div>
-  </div>
-  <div class="panel" style="margin-top:10px">
-   <h3>${resultado}</h3>
-   <div class="sub">${variacao} em relação ao período anterior.</div>
-  </div>
- `;
+        <div style="margin-top:18px">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px">
+            <b>${p.atualNome}</b>
+            <b>${money(atual)}</b>
+          </div>
+          <div style="height:17px;background:#edf0f4;border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${larguraAtual}%;background:#159765;border-radius:20px"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px">
+            <b>${p.anteriorNome}</b>
+            <b>${money(anterior)}</b>
+          </div>
+          <div style="height:17px;background:#edf0f4;border-radius:20px;overflow:hidden">
+            <div style="height:100%;width:${larguraAnterior}%;background:#4385d1;border-radius:20px"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:17px;padding-top:12px;border-top:1px solid #e7ebf0">
+          <div style="font-size:12px;color:#718096">Diferença entre os períodos</div>
+          <strong style="font-size:20px;color:${diferenca>=0?'#159765':'#d94c4c'}">
+            ${diferenca>0?'+':''}${money(diferenca)}
+          </strong>
+          <div class="sub" style="margin-top:5px">
+            ${situacao} · ${
+              variacao===null
+                ?'Sem vendas no período anterior para calcular percentual'
+                :`${variacao>0?'+':''}${variacao.toFixed(1)}% em relação ao anterior`
+            }
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
+
 let selectedReportCity='Todas';
 function renderReports(){
  const current=monthKey(),firsts=db.clients.map(firstClientMonth).sort(),first=firsts[0]||current;
