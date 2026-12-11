@@ -919,10 +919,42 @@ function renderPeriodGoals(){
  if(target)target.innerHTML=items.map(periodCard).join('');
 }
 function renderGoals(){
- const items=periodGoalItems();
- $('goalInput').value=db.goal;
- $('periodGoalCards').innerHTML=items.map(periodCard).join('');
- $('goalClients').innerHTML=db.clients.length?db.clients.map(c=>clientCard(c)).join(''):'<div class="empty">Cadastre clientes para acompanhar as metas individuais.</div>';
+  const items=periodGoalItems();
+
+  $('goalInput').value=db.goal;
+  $('periodGoalCards').innerHTML=items.map(periodCard).join('');
+
+  $('goalClients').innerHTML=db.clients.length
+    ? db.clients.map(c=>{
+        const meta=currentGoal(c);
+        const vendido=clientMonthSales(c);
+        const percentual=meta>0?(vendido/meta)*100:0;
+        const nome=c.fantasyName||c.name;
+
+        return `
+          <article class="client">
+            <div>
+              <h3>${esc(nome)}</h3>
+              <div class="meta">Nome original: ${esc(c.name)}</div>
+              <div class="meta" style="margin-top:8px">
+                Meta mensal: <b>${money(meta)}</b>
+              </div>
+              <div class="meta">
+                Vendido: ${money(vendido)} · ${percentual.toFixed(0)}% da meta
+              </div>
+              <div class="client-progress">
+                <i style="width:${Math.min(100,percentual)}%"></i>
+              </div>
+            </div>
+            <div class="client-right">
+              <button class="btn small gold" onclick="adjustGoal('${c.id}')">
+                Definir meta mensal
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('')
+    : '<div class="empty">Cadastre clientes para definir suas metas individuais.</div>';
 }
 function renderComparison(){
  const period=$('comparisonPeriod')?.value||'day';
