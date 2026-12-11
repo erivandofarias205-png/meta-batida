@@ -484,26 +484,72 @@ function renderHeader(){
  $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
 }
 
+
 function clientCard(c,visit=null){
   const goal=currentGoal(c);
   const sold=clientMonthSales(c);
   const p=goal?sold/goal*100:0;
-
   const nomeFantasia=c.fantasyName||c.name;
-  const situacao=c.status==='pending'?'Pendente':
-    c.status==='inactive'?'Inativo':'Ativo';
+
+  const cidades=db.cities.slice().sort().map(city=>
+    `<option value="${esc(city)}" ${c.city===city?'selected':''}>${esc(city)}</option>`
+  ).join('');
+
+  const dias=[
+    ['','Selecione o dia'],
+    ['1','Segunda-feira'],
+    ['2','Terça-feira'],
+    ['3','Quarta-feira'],
+    ['4','Quinta-feira'],
+    ['5','Sexta-feira'],
+    ['6','Sábado'],
+    ['0','Domingo']
+  ].map(([v,n])=>
+    `<option value="${v}" ${String(c.weekday??'')===v?'selected':''}>${n}</option>`
+  ).join('');
 
   return `
     <article class="client ${c.status==='pending'?'pending':''}">
       <div>
         <h3>${esc(nomeFantasia)}</h3>
 
-        <div class="meta">
-          Cidade: ${esc(c.city||'Não informada')}
-          · Bairro: ${esc(c.neighborhood||'Não informado')}
-          <br>Dia da visita: ${esc(c.weekdayName||'Não definido')}
-          <br>Situação: <b>${situacao}</b>
+        <div class="form-grid">
+          <div class="field">
+            <label>Nome fantasia</label>
+            <input id="inlineName_${c.id}" value="${esc(nomeFantasia)}">
+          </div>
+
+          <div class="field">
+            <label>Cidade</label>
+            <select id="inlineCity_${c.id}">
+              <option value="">Selecione a cidade</option>
+              ${cidades}
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Bairro</label>
+            <input id="inlineNeighborhood_${c.id}" value="${esc(c.neighborhood||'')}" placeholder="Digite o bairro">
+          </div>
+
+          <div class="field">
+            <label>Dia da visita</label>
+            <select id="inlineWeekday_${c.id}">${dias}</select>
+          </div>
+
+          <div class="field">
+            <label>Situação</label>
+            <select id="inlineStatus_${c.id}">
+              <option value="">Selecione</option>
+              <option value="active" ${c.status==='active'?'selected':''}>Ativo</option>
+              <option value="inactive" ${c.status==='inactive'?'selected':''}>Inativo</option>
+            </select>
+          </div>
         </div>
+
+        <button class="btn small gold" onclick="saveInlineClient('${c.id}')">
+          Salvar cadastro
+        </button>
 
         ${visit?`<div class="visit-done">${visit.done?'✓ Visita concluída':'○ Visita pendente'}</div>`:''}
 
@@ -518,10 +564,9 @@ function clientCard(c,visit=null){
 
       <div class="client-right">
         <strong>${p.toFixed(0)}%</strong>
-
         <div class="actions">
           <button class="btn small gold" onclick="completeClient('${c.id}')">
-            ${c.status==='pending'?'Completar cadastro':'Alterar cadastro'}
+            Alterar cadastro
           </button>
 
           ${c.status==='active' ? `
@@ -726,6 +771,57 @@ $('newClientBtn').onclick=()=>{
   $('bulkClients').focus();
 };
 
+
+window.saveInlineClient = (id) => {
+  const c = db.clients.find(x => x.id === id);
+  if (!c) return;
+
+  const name = $('inlineName_' + id).value.trim();
+  const city = $('inlineCity_' + id).value;
+  const neighborhood = $('inlineNeighborhood_' + id).value.trim();
+  const weekdayValue = $('inlineWeekday_' + id).value;
+  const status = $('inlineStatus_' + id).value;
+
+  if (!name || !city || !neighborhood || weekdayValue === '' || !status) {
+    alert('Preencha os cinco campos do cadastro.');
+    return;
+  }
+
+  c.name = name;
+  c.fantasyName = name;
+  c.city = city;
+  c.neighborhood = neighborhood;
+  c.weekday = Number(weekdayValue);
+  c.weekdayName = [
+    'Domingo',
+    'Segunda-feira',
+    'Terça-feira',
+    'Quarta-feira',
+    'Quinta-feira',
+    'Sexta-feira',
+    'Sábado'
+  ][c.weekday];
+
+  c.status = status;
+  c.frequency = 4;
+  c.cadence = 'weekly';
+
+  db.cities = db.cities || [];
+  if (!db.cities.some(x => x.toLowerCase() === city.toLowerCase())) {
+    db.cities.push(city);
+  }
+
+  db.visits = db.visits.filter(v =>
+    v.clientId !== id || v.done || v.date < today()
+  );
+
+  if (status === 'active') {
+    scheduleClientVisits(c);
+  }
+
+  save();
+  alert('Cadastro atualizado com sucesso!');
+};
 
 let pendingClientName = '';
 let editingClientId = null;
