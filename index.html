@@ -591,7 +591,7 @@ function clientCard(c,visit=null){
             </div>
           </div>
 
-          <button class="btn small gold" onclick="saveInlineClient('${c.id}')">
+          <button class="btn small gold" onclick="saveInlineClient('${c.id}', this)">
             Salvar cadastro
           </button>
         ` : `
@@ -877,15 +877,17 @@ $('newClientBtn').onclick=()=>{
 };
 
 
-window.saveInlineClient = (id) => {
+window.saveInlineClient = (id, button) => {
   const c = db.clients.find(x => x.id === id);
   if (!c) return;
 
-  const name = $('inlineName_' + id).value.trim();
-  const city = $('inlineCity_' + id).value;
-  const neighborhood = $('inlineNeighborhood_' + id).value.trim();
-  const weekdayValue = $('inlineWeekday_' + id).value;
-  const status = $('inlineStatus_' + id).value;
+  const card = button.closest('.client');
+
+  const name = card.querySelector('#inlineName_' + id).value.trim();
+  const city = card.querySelector('#inlineCity_' + id).value;
+  const neighborhood = card.querySelector('#inlineNeighborhood_' + id).value.trim();
+  const weekdayValue = card.querySelector('#inlineWeekday_' + id).value;
+  const status = card.querySelector('#inlineStatus_' + id).value;
 
   if (!name || !city || !neighborhood || weekdayValue === '' || !status) {
     alert('Preencha os cinco campos do cadastro.');
@@ -896,6 +898,7 @@ window.saveInlineClient = (id) => {
   c.city = city;
   c.neighborhood = neighborhood;
   c.weekday = Number(weekdayValue);
+
   c.weekdayName = [
     'Domingo',
     'Segunda-feira',
