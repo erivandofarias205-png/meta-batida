@@ -525,6 +525,15 @@ function clientCard(c,visit=null,somenteVisualizacao=false){
   const sold=clientMonthSales(c);
   const p=goal?sold/goal*100:0;
   const nomeFantasia=c.fantasyName||c.name;
+if (somenteVisualizacao) {
+  return `
+    <article class="client">
+      <div>
+        <h3>${esc(c.name)}</h3>
+      </div>
+    </article>
+  `;
+}
 
     const mostrarCampos = !somenteVisualizacao && (
     c.status==='pending' ||
@@ -657,11 +666,13 @@ const diasSemana = [
 const grupos = diasSemana.map(([dia,nome]) => {
   const clientes = db.clients
     .filter(c =>
-      c.weekday !== null &&
-      c.weekday !== undefined &&
-      c.weekday !== '' &&
-      Number(c.weekday) === dia
-    )
+  c.status === 'active' &&
+  c.weekday !== null &&
+  c.weekday !== undefined &&
+  c.weekday !== '' &&
+  Number(c.weekday) === dia
+)
+
     .sort((a,b) =>
       (a.fantasyName||a.name).localeCompare(
         b.fantasyName||b.name,
@@ -680,9 +691,12 @@ const grupos = diasSemana.map(([dia,nome]) => {
 }).join('');
 
 const semDia = db.clients.filter(c =>
-  c.weekday === null ||
-  c.weekday === undefined ||
-  c.weekday === ''
+  c.status === 'active' &&
+  (
+    c.weekday === null ||
+    c.weekday === undefined ||
+    c.weekday === ''
+  )
 );
 
 $('todayList').innerHTML = db.clients.length
