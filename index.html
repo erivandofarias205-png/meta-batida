@@ -529,13 +529,25 @@ if (somenteVisualizacao) {
   return `
     <article class="client">
       <div>
-        <h3>${esc(c.name)}</h3>
+        <h3>${esc(nomeFantasia)}</h3>
+        <div class="meta">${esc(c.name)}</div>
+
+        <div class="client-progress">
+          <i style="width:${Math.min(100,p)}%"></i>
+        </div>
+
+        <div class="meta">
+          ${money(sold)} vendidos · ${p.toFixed(0)}% da meta · faltam ${money(Math.max(0,goal-sold))}
+        </div>
+      </div>
+
+      <div class="client-right">
+        <strong>${p.toFixed(0)}%</strong>
       </div>
     </article>
   `;
 }
 
-    const mostrarCampos = !somenteVisualizacao && (
     c.status==='pending' ||
     !c.city ||
     !c.neighborhood ||
