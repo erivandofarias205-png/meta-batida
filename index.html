@@ -468,8 +468,8 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     </div>
 
     <div class="field">
-  <label>Razão social (nome original)</label>
-  <input id="clientOriginalName" placeholder="Razão social da empresa">
+  <label>Razão Social (nome original)</label>
+  <input id="clientOriginalName" placeholder="Razão Social da empresa">
 </div>
 
 <div class="field">
@@ -808,7 +808,7 @@ const mostrarCampos = !somenteVisualizacao && (
     <article class="client ${c.status==='pending'?'pending':''}">
       <div>
         <h3>${esc(nomeFantasia)}</h3>
-<div class="meta">Nome original: ${esc(c.name)}</div>
+<div class="meta">Razão Social: ${esc(c.name)}</div>
 
         ${mostrarCampos ? `
           <div class="form-grid">
@@ -917,37 +917,43 @@ window.cadastrarVisitas = id => {
 };
 
 let activeVisitView='day';
+
 function programacaoCard(c) {
   const mes = monthKey();
-
   const visitas = db.visits
     .filter(v => v.clientId === c.id && v.date.startsWith(mes))
     .sort((a,b) => a.date.localeCompare(b.date));
 
   const jaCadastrou = c.visitsRegisteredMonth === mes;
+  const meta = currentGoal(c);
+  const vendido = clientMonthSales(c);
+  const percentual = meta > 0 ? vendido / meta * 100 : 0;
+  const falta = Math.max(0, meta - vendido);
 
   return `
     <article class="client">
       <div>
         <h3>${esc(c.fantasyName || c.name)}</h3>
+        <div class="meta">Razão social: ${esc(c.name)}</div>
         <div class="meta">${esc(c.city || '')}</div>
 
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;align-items:center">
-          ${jaCadastrou ?
-            visitas.map((v,i) => v.done ? `
-  <span
-    class="btn small"
-    style="background:#198754;color:white;padding:5px 9px">
-    ${i+1} ✓
-  </span>
-` : `
-  <button
-    class="btn small"
-    style="background:#dc3545;color:white;padding:5px 9px"
-    onclick="toggleVisit('${v.id}')">
-    ${i+1} Confirmar
-  </button>
-`).join('')
+        <div class="client-progress">
+          <i style="width:${Math.min(100, percentual)}%"></i>
+        </div>
+
+        <div class="meta">
+          Meta: ${money(meta)} · Vendido: ${money(vendido)}
+        </div>
+        <div class="meta">
+          ${percentual.toFixed(0)}% alcançado · Falta: ${money(falta)}
+        </div>
+
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;align-items:center">
+          ${jaCadastrou
+            ? visitas.map((v,i) => v.done
+              ? `<span class="btn small" style="background:#198754;color:white;padding:5px 9px">${i+1} ✓</span>`
+              : `<button class="btn small" style="background:#dc3545;color:white;padding:5px 9px" onclick="toggleVisit('${v.id}')">${i+1} Confirmar</button>`
+            ).join('')
             : `<button class="btn small gold" onclick="cadastrarVisitas('${c.id}')">+ Visitas</button>`
           }
 
@@ -966,8 +972,12 @@ const visitasDoDia = db.visits
   .filter(v => v.date === date)
   .sort((a,b) => a.date.localeCompare(b.date));
 
-const clientesAtivos = db.clients
-  .filter(c => c.status === 'active')
+
+const clientesDoDia = db.clients
+  .filter(c =>
+    c.status === 'active' &&
+    visitasDoDia.some(v => v.clientId === c.id)
+  )
   .sort((a,b) =>
     (a.fantasyName || a.name).localeCompare(
       b.fantasyName || b.name,
@@ -975,8 +985,10 @@ const clientesAtivos = db.clients
     )
   );
 
-$('todayList').innerHTML = clientesAtivos.length
-  ? clientesAtivos.map(c => programacaoCard(c)).join('')
+$('todayList').innerHTML = clientesDoDia.length
+  ? clientesDoDia.map(c => programacaoCard(c)).join('')
+  : '<div class="empty">Nenhuma visita programada para este dia.</div>';
+
   : '<div class="empty">Nenhum cliente ativo cadastrado.</div>';
 
 
@@ -1150,7 +1162,7 @@ $('goalClients').innerHTML=clientesAtivos.length
           <article class="client">
             <div>
               <h3>${esc(nome)}</h3>
-              <div class="meta">Nome original: ${esc(c.name)}</div>
+              <div class="meta">Razão Social: ${esc(c.name)}</div>
               <div class="meta" style="margin-top:8px">
                 Meta mensal: <b>${money(meta)}</b>
               </div>
