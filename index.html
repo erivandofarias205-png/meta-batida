@@ -1836,45 +1836,42 @@ async function vendeAbrirPainelAdmin() {
   });
 }
 
+
 async function vendeAbrirAcessoAdmin() {
-  const { data: resultado } =
-    await window.vendeSupabase.auth.getUser();
+  const email = prompt('E-mail do administrador:');
+  if (!email) return;
 
-  const usuario = resultado?.user;
-
-  if (!usuario) {
-    alert('Faça login primeiro.');
-    return;
-  }
-
-  const { data: admin, error } = await window.vendeSupabase
-    .from('vende_mais_admins')
-    .select('user_id')
-    .eq('user_id', usuario.id)
-    .maybeSingle();
-
-  if (error || !admin) {
-    alert('Acesso não autorizado.');
-    return;
-  }
-
-  const senha = prompt('Digite sua senha administrativa:');
-
+  const senha = prompt('Senha do administrador:');
   if (!senha) return;
 
-  const { error: erroLogin } =
+  const { data, error } =
     await window.vendeSupabase.auth.signInWithPassword({
-      email: usuario.email,
+      email: email.trim(),
       password: senha
     });
 
-  if (erroLogin) {
-    alert('Senha incorreta.');
+  if (error || !data.user) {
+    alert('E-mail ou senha incorretos.');
     return;
   }
 
+  const { data: admin, error: erroAdmin } =
+    await window.vendeSupabase
+      .from('vende_mais_admins')
+      .select('user_id')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
+
+  if (erroAdmin || !admin) {
+    alert('Esta conta não possui autorização administrativa.');
+    return;
+  }
+
+  alert('Acesso administrativo autorizado!');
+
   await vendeAbrirPainelAdmin();
 }
+
 
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
