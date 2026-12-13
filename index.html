@@ -3239,9 +3239,11 @@ await updateClientGate();
   try {
     mostrarMensagemAuth('Carregando seus dados...');
 
-    await carregarDadosNuvem();
+await carregarDadosNuvem();
 
-    document.getElementById('vendeAuth').style.display = 'none';
+await verificarStatusPush();
+
+document.getElementById('vendeAuth').style.display = 'none';
   } catch (erro) {
     mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
   }
