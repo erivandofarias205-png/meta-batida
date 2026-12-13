@@ -1435,7 +1435,7 @@ const clientesFiltradosMeta = clientesAtivos.filter(c =>
   `${c.fantasyName || ''} ${c.name || ''}`.toLowerCase().includes(termoBuscaMeta)
 );
 
-$('goalClients').innerHTML=clientesFiltradosMeta.length
+$('goalClients').innerHTML = clientesFiltradosMeta.length ?
     clientesFiltradosMeta.map(c=>{
         const meta=currentGoal(c);
         const vendido=clientMonthSales(c);
