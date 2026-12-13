@@ -1459,7 +1459,361 @@ function renderCities(){
   }
 }
 
-function updateClientGate(){}
+
+let vendeAssinatura = null;
+
+async function updateClientGate() {
+  const userResult = await window.vendeSupabase.auth.getUser();
+  const user = userResult.data.user;
+
+  if (!user) return;
+
+// Verificar se a conta é administradora
+const { data: admin } = await window.vendeSupabase
+  .from('vende_mais_admins')
+  .select('user_id')
+  .eq('user_id', user.id)
+  .maybeSingle();
+
+let btnAdmin = document.getElementById('btnVendeAdmin');
+
+if (admin && !btnAdmin) {
+  btnAdmin = document.createElement('button');
+  btnAdmin.id = 'btnVendeAdmin';
+  btnAdmin.textContent = '⚙ ADMINISTRAÇÃO';
+  btnAdmin.style.cssText = `
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    z-index:99998;
+    background:#101b2a;
+    color:#e7b84b;
+    border:1px solid #e7b84b;
+    border-radius:10px;
+    padding:13px;
+    font-weight:bold;
+    cursor:pointer;
+  `;
+
+  btnAdmin.onclick = vendeAbrirPainelAdmin;
+  document.body.appendChild(btnAdmin);
+}
+
+  const { data, error } = await window.vendeSupabase
+    .from('vende_mais_assinaturas')
+    .select('*')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Erro ao consultar assinatura:', error);
+    return;
+  }
+
+  if (!data) {
+    console.error('Assinatura não encontrada.');
+    return;
+  }
+
+  vendeAssinatura = data;
+
+  const limite = new Date(
+    data.paid_until || data.access_until || data.trial_ends_at
+  );
+
+  const liberado = limite > new Date();
+
+  document.body.dataset.assinatura = liberado
+    ? 'ativa'
+    : 'vencida';
+if (!liberado) {
+  mostrarTelaPagamento();
+} else {
+  document.getElementById('vendePagamento')?.remove();
+}
+
+  console.log(
+    'VENDE+ assinatura:',
+    data.status,
+    'Válida até:',
+    limite.toLocaleDateString('pt-BR')
+  );
+}
+
+const VENDE_PIX_CODIGO = '00020126580014BR.GOV.BCB.PIX01364580bb35-7a9e-423a-a17a-b7b8f834c6c6520400005303986540516.995802BR5925FARIAS REPRESENTACOES LTD6009SAO PAULO61080540900062240520Hv7zvTkpqS6Pa5Ozhg1q630448DF';
+
+function mostrarTelaPagamento() {
+  if (document.getElementById('vendePagamento')) return;
+
+  const tela = document.createElement('div');
+  tela.id = 'vendePagamento';
+
+  tela.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    background:#101b2a;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow:auto;
+  `;
+
+  tela.innerHTML = `
+    <div style="
+      background:white;
+      width:100%;
+      max-width:420px;
+      border-radius:18px;
+      padding:22px;
+      text-align:center;
+      color:#172033;
+    ">
+      <h2 style="margin-top:0">VENDE+</h2>
+
+      <h3>Acesso temporariamente suspenso</h3>
+
+      <p>Seu período gratuito terminou.
+      Faça o pagamento para solicitar a renovação.</p>
+
+      <div style="font-size:30px;font-weight:900;color:#159765">
+        R$ 16,99
+      </div>
+
+      <p>Plano de acesso por 30 dias.</p>
+
+      <img
+        src="/vende-mais-pix.webp"
+        alt="QR Code Pix"
+        style="width:100%;max-width:260px;display:block;margin:15px auto"
+      >
+
+      <button id="vendeCopiarPix" style="
+        width:100%;padding:13px;background:#101b2a;
+        color:white;border:0;border-radius:9px;
+        font-weight:bold;cursor:pointer">
+        COPIAR CÓDIGO PIX
+      </button>
+
+      <button id="vendeSolicitarPix" style="
+        width:100%;padding:13px;margin-top:10px;
+        background:#159765;color:white;border:0;
+        border-radius:9px;font-weight:bold;cursor:pointer">
+        JÁ FIZ O PIX
+      </button>
+
+      <p id="vendePixMensagem"
+        style="font-size:13px;margin-top:12px"></p>
+
+      <small>Após a confirmação do pagamento,
+      seu acesso será renovado.</small>
+    </div>
+  `;
+
+  document.body.appendChild(tela);
+
+  document.getElementById('vendeCopiarPix').onclick =
+    async () => {
+      try {
+        await navigator.clipboard.writeText(VENDE_PIX_CODIGO);
+        document.getElementById('vendePixMensagem').textContent =
+          'Código Pix copiado!';
+      } catch (e) {
+        document.getElementById('vendePixMensagem').textContent =
+          'Não foi possível copiar. Tente novamente.';
+      }
+    };
+
+  document.getElementById('vendeSolicitarPix').onclick =
+    solicitarRenovacaoPix;
+}
+
+async function solicitarRenovacaoPix() {
+  const mensagem = document.getElementById('vendePixMensagem');
+  const botao = document.getElementById('vendeSolicitarPix');
+
+  botao.disabled = true;
+  mensagem.textContent = 'Registrando solicitação...';
+
+  try {
+    const { data: resultado, error: erroUsuario } =
+      await window.vendeSupabase.auth.getUser();
+
+    if (erroUsuario) throw erroUsuario;
+
+    const usuario = resultado.user;
+    if (!usuario) throw new Error('Faça login novamente.');
+
+    const { data: pendente, error: erroBusca } =
+      await window.vendeSupabase
+        .from('vende_mais_pagamentos')
+        .select('id')
+        .eq('user_id', usuario.id)
+        .eq('status', 'pending')
+        .maybeSingle();
+
+    if (erroBusca) throw erroBusca;
+
+    if (!pendente) {
+      const { error } = await window.vendeSupabase
+        .from('vende_mais_pagamentos')
+        .insert({
+          user_id: usuario.id,
+          seller_name: usuario.user_metadata?.nome || '',
+          seller_email: usuario.email,
+          amount: 16.99,
+          payment_method: 'pix',
+          status: 'pending'
+        });
+
+      if (error) throw error;
+    }
+
+    mensagem.textContent =
+      'Solicitação registrada! Aguarde a confirmação do pagamento.';
+
+    const texto = encodeURIComponent(
+      'Olá! Fiz uma solicitação de renovação do VENDE+.\n' +
+      'Vendedor: ' + (usuario.user_metadata?.nome || 'Não informado') +
+      '\nE-mail: ' + usuario.email +
+      '\nValor: R$ 16,99\nAguardo a confirmação.'
+    );
+
+    window.open(
+      'https://wa.me/5588996623259?text=' + texto,
+      '_blank'
+    );
+
+  } catch (erro) {
+    mensagem.textContent = 'Erro: ' + erro.message;
+    botao.disabled = false;
+  }
+}
+
+async function vendeAbrirPainelAdmin() {
+  const { data: pagamentos, error } =
+    await window.vendeSupabase.rpc(
+      'vende_mais_listar_pendentes'
+    );
+
+  if (error) {
+    alert('Não foi possível acessar o painel administrativo.');
+    console.error(error);
+    return;
+  }
+
+  let painel = document.getElementById('vendePainelAdmin');
+
+  if (!painel) {
+    painel = document.createElement('div');
+    painel.id = 'vendePainelAdmin';
+    document.body.appendChild(painel);
+  }
+
+  painel.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:1000000;
+    background:#101b2a;
+    color:white;
+    padding:24px;
+    overflow:auto;
+  `;
+
+  painel.innerHTML = `
+    <div style="max-width:900px;margin:auto">
+      <button id="vendeFecharAdmin"
+        style="float:right;padding:10px">
+        FECHAR
+      </button>
+
+      <h2>VENDE+ | Administração</h2>
+      <h3>Pagamentos pendentes</h3>
+
+      <p>Valor da assinatura: R$ 16,99</p>
+
+      <div id="vendeListaPagamentos"></div>
+    </div>
+  `;
+
+  painel.querySelector('#vendeFecharAdmin').onclick =
+    () => painel.remove();
+
+  const lista = painel.querySelector('#vendeListaPagamentos');
+
+  if (!pagamentos || pagamentos.length === 0) {
+    lista.textContent = 'Nenhum pagamento pendente.';
+    return;
+  }
+
+  pagamentos.forEach(p => {
+    const item = document.createElement('div');
+
+    item.style.cssText =
+      'background:#243449;padding:18px;margin:12px 0;border-radius:10px';
+
+    const nome = document.createElement('strong');
+    nome.textContent = p.seller_name || 'Vendedor';
+
+    const email = document.createElement('p');
+    email.textContent = p.seller_email || 'E-mail não informado';
+
+    const valor = document.createElement('p');
+    valor.textContent = 'Valor: R$ ' +
+      Number(p.amount).toFixed(2).replace('.', ',');
+
+    const data = document.createElement('p');
+    data.textContent = new Date(p.created_at)
+      .toLocaleString('pt-BR');
+
+    const aprovar = document.createElement('button');
+    aprovar.textContent = 'APROVAR PAGAMENTO';
+    aprovar.style.cssText =
+      'background:#159765;color:white;padding:12px;border:0;border-radius:7px;margin-right:8px';
+
+    aprovar.onclick = async () => {
+      if (!confirm('Confirma que recebeu R$ 16,99 deste vendedor?')) return;
+
+      const { error } = await window.vendeSupabase.rpc(
+        'vende_mais_aprovar_pagamento',
+        { p_pagamento_id: p.id }
+      );
+
+      if (error) {
+        alert('Erro na aprovação: ' + error.message);
+        return;
+      }
+
+      alert('Pagamento aprovado! Mais 30 dias liberados.');
+      await vendeAbrirPainelAdmin();
+    };
+
+    const rejeitar = document.createElement('button');
+    rejeitar.textContent = 'REJEITAR';
+    rejeitar.style.cssText =
+      'background:#a83232;color:white;padding:12px;border:0;border-radius:7px';
+
+    rejeitar.onclick = async () => {
+      if (!confirm('Deseja rejeitar esta solicitação?')) return;
+
+      const { error } = await window.vendeSupabase.rpc(
+        'vende_mais_rejeitar_pagamento',
+        { p_pagamento_id: p.id }
+      );
+
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      await vendeAbrirPainelAdmin();
+    };
+
+    item.append(nome, email, valor, data, aprovar, rejeitar);
+    lista.appendChild(item);
+  });
+}
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
  const cities=[...new Set(db.clients.map(c=>c.city).filter(Boolean))].sort();
@@ -2538,6 +2892,7 @@ document.getElementById('authEntrar').onclick = async () => {
 
     await carregarDadosNuvem();
 await ativarSincronizacaoTempoReal();
+await updateClientGate();
 
     document.getElementById('vendeAuth').style.display = 'none';
   } catch (erro) {
