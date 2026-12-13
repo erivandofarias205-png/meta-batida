@@ -1211,11 +1211,154 @@ function scheduleClientVisits(c, quantidade = c.visitsPerMonth || 1) {
   save();
 };
 function renderHeader(){
- const sold=totalSold(),goal=Number(db.goal)||0,pct=goal?sold/goal*100:0,remaining=Math.max(0,goal-sold);
- $('monthLabel').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
- $('goalValue').textContent=money(goal);$('soldValue').textContent=money(sold);$('percentValue').textContent=pct.toFixed(0)+'%';$('goalBar').style.width=Math.min(100,pct)+'%';$('remainingValue').textContent=money(remaining);
- const days=Math.max(1,Math.ceil((new Date(new Date().getFullYear(),new Date().getMonth()+1,0)-new Date())/86400000)+1);
- $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
+  const hoje = today();
+  const dataHoje = new Date(hoje + 'T12:00:00');
+  const ano = dataHoje.getFullYear();
+  const mes = dataHoje.getMonth();
+  const chaveMes = monthKey();
+
+  const sold = totalSold();
+  const goal = Number(db.goal) || 0;
+  const pct = goal ? sold / goal * 100 : 0;
+  const remaining = Math.max(0, goal - sold);
+
+  $('monthLabel').textContent = dataHoje
+    .toLocaleDateString('pt-BR', {month:'long', year:'numeric'})
+    .toUpperCase();
+
+  $('goalValue').textContent = money(goal);
+  $('soldValue').textContent = money(sold);
+  $('percentValue').textContent = pct.toFixed(0) + '%';
+  $('goalBar').style.width = Math.min(100, pct) + '%';
+  $('remainingValue').textContent = money(remaining);
+
+  // Meta diária geral: meta mensal dividida pelos dias úteis do mês
+  let diasUteisMes = 0;
+
+  for(let d = 1; d <= new Date(ano, mes + 1, 0).getDate(); d++){
+    const dia = new Date(ano, mes, d, 12).getDay();
+    if(dia >= 1 && dia <= 5) diasUteisMes++;
+  }
+
+  const metaDiariaGeral = diasUteisMes ? goal / diasUteisMes : 0;
+
+  // Início e fim da semana atual
+  const inicioSemana = new Date(dataHoje);
+  inicioSemana.setDate(dataHoje.getDate() - (dataHoje.getDay() || 7) + 1);
+
+  const fimSemana = new Date(inicioSemana);
+  fimSemana.setDate(inicioSemana.getDate() + 4);
+
+  const dataChave = d =>
+    `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  // Quantidade de dias úteis da semana dentro do mês atual
+  let diasUteisSemana = 0;
+
+  for(let d = new Date(inicioSemana); d <= fimSemana; d.setDate(d.getDate()+1)){
+    if(d.getMonth() === mes && d.getDay() >= 1 && d.getDay() <= 5){
+      diasUteisSemana++;
+    }
+  }
+
+  const metaSemanal = metaDiariaGeral * diasUteisSemana;
+
+  // Vendas realizadas nesta semana
+  const inicioSemanaKey = dataChave(inicioSemana);
+  const fimSemanaKey = dataChave(fimSemana);
+
+  const vendidoSemana = db.clients.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date >= inicioSemanaKey && v.date <= fimSemanaKey)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Clientes ativos com visita programada para hoje, sem duplicar cliente
+  const idsClientesHoje = [...new Set(
+    db.visits
+      .filter(v => v.date === hoje)
+      .map(v => v.clientId)
+  )];
+
+  const clientesHoje = idsClientesHoje
+    .map(id => db.clients.find(c => c.id === id))
+    .filter(c => c && c.status === 'active');
+
+  // Meta diária proporcional dos clientes programados
+  const metaClientesHoje = clientesHoje.reduce((total, c) => {
+    const metaMensal = goalForMonth(c, chaveMes);
+    const visitasMes = Math.max(1, Number(c.visitsPerMonth) || 1);
+    return total + metaMensal / visitasMes;
+  }, 0);
+
+  // Vendas de hoje dos clientes programados
+  const vendidoClientesHoje = clientesHoje.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date === hoje)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Vendas realizadas hoje, considerando todos os clientes
+  const vendidoHoje = db.clients.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date === hoje)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Clientes positivados: cada cliente conta uma única vez no mês
+  const positivados = db.clients.filter(c =>
+    c.sales.some(v => (v.date || '').slice(0, 7) === chaveMes &&
+      Number(v.amount || 0) > 0)
+  ).length;
+
+  const atualizarIndicador = (valorId, barraId, meta, realizado) => {
+    const valor = $(valorId);
+    const barra = $(barraId);
+
+    if(!valor || !barra) return;
+
+    valor.textContent = money(meta);
+    barra.style.width = (meta > 0
+      ? Math.min(100, realizado / meta * 100)
+      : 0) + '%';
+
+    barra.style.background = '#159765';
+  };
+
+  atualizarIndicador(
+    'weeklyGoalValue',
+    'weeklyGoalBar',
+    metaSemanal,
+    vendidoSemana
+  );
+
+  atualizarIndicador(
+    'dailyGeneralGoalValue',
+    'dailyGeneralGoalBar',
+    metaDiariaGeral,
+    vendidoHoje
+  );
+
+  atualizarIndicador(
+    'dailyClientsGoalValue',
+    'dailyClientsGoalBar',
+    metaClientesHoje,
+    vendidoClientesHoje
+  );
+
+  $('clientsTotal').textContent = db.clients.length;
+  $('clientsPositive').textContent = positivados;
+
+  const days = Math.max(
+    1,
+    Math.ceil(
+      (new Date(ano, mes + 1, 0) - dataHoje) / 86400000
+    ) + 1
+  );
+
+  $('dailyValue').textContent = money(remaining / days);
+  $('visitsTotal').textContent = allVisits().filter(v => v.done).length;
+  $('visitsPlanned').textContent = allVisits().length;
 }
 
 function clientCard(c,visit=null,somenteVisualizacao=false){
