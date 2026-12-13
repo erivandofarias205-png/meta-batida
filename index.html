@@ -1688,6 +1688,17 @@ async function vendeAbrirPainelAdmin() {
       'vende_mais_listar_pendentes'
     );
 
+const { data: usuarios, error: erroUsuarios } =
+  await window.vendeSupabase.rpc(
+    'vende_mais_listar_usuarios'
+  );
+
+if (erroUsuarios) {
+  console.error('Erro ao carregar usuários:', erroUsuarios);
+  alert('Erro ao carregar usuários cadastrados: ' + erroUsuarios.message);
+  return;
+}
+
   if (error) {
     alert('Não foi possível acessar o painel administrativo.');
     console.error(error);
@@ -1725,6 +1736,13 @@ async function vendeAbrirPainelAdmin() {
       <p>Valor da assinatura: R$ 16,99</p>
 
       <div id="vendeListaPagamentos"></div>
+
+<hr style="margin:30px 0;border-color:#405168">
+
+<h3>Usuários cadastrados</h3>
+<p>Total de usuários: ${usuarios?.length || 0}</p>
+
+<div id="vendeListaUsuarios"></div>
     </div>
   `;
 
@@ -1732,6 +1750,42 @@ async function vendeAbrirPainelAdmin() {
     () => painel.remove();
 
   const lista = painel.querySelector('#vendeListaPagamentos');
+
+const listaUsuarios = painel.querySelector('#vendeListaUsuarios');
+
+if (!usuarios || usuarios.length === 0) {
+  listaUsuarios.textContent = 'Nenhum usuário cadastrado.';
+} else {
+  usuarios.forEach(u => {
+    const item = document.createElement('div');
+
+    item.style.cssText =
+      'background:#243449;padding:15px;margin:10px 0;border-radius:10px';
+
+    const nome = document.createElement('strong');
+    nome.textContent = u.nome || 'Nome não informado';
+
+    const email = document.createElement('p');
+    email.textContent = u.email || 'E-mail não informado';
+
+    const cadastro = document.createElement('p');
+    cadastro.textContent = 'Cadastro: ' +
+      new Date(u.cadastrado_em).toLocaleDateString('pt-BR');
+
+    const status = document.createElement('p');
+    status.textContent = 'Assinatura: ' + u.status_assinatura;
+
+    const acesso = document.createElement('p');
+    acesso.textContent = 'Acesso até: ' +
+      (u.acesso_ate
+        ? new Date(u.acesso_ate).toLocaleDateString('pt-BR')
+        : 'Não informado');
+
+    item.append(nome, email, cadastro, status, acesso);
+    listaUsuarios.appendChild(item);
+  });
+}
+
 
   if (!pagamentos || pagamentos.length === 0) {
     lista.textContent = 'Nenhum pagamento pendente.';
