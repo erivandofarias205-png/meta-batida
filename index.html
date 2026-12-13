@@ -1489,36 +1489,6 @@ async function updateClientGate() {
 
   if (!user) return;
 
-// Verificar se a conta é administradora
-const { data: admin } = await window.vendeSupabase
-  .from('vende_mais_admins')
-  .select('user_id')
-  .eq('user_id', user.id)
-  .maybeSingle();
-
-let btnAdmin = document.getElementById('btnVendeAdmin');
-
-if (admin && !btnAdmin) {
-  btnAdmin = document.createElement('button');
-  btnAdmin.id = 'btnVendeAdmin';
-  btnAdmin.textContent = '⚙ ADMINISTRAÇÃO';
-  btnAdmin.style.cssText = `
-    position:fixed;
-    bottom:20px;
-    right:20px;
-    z-index:99998;
-    background:#101b2a;
-    color:#e7b84b;
-    border:1px solid #e7b84b;
-    border-radius:10px;
-    padding:13px;
-    font-weight:bold;
-    cursor:pointer;
-  `;
-
-  btnAdmin.onclick = vendeAbrirPainelAdmin;
-  document.body.appendChild(btnAdmin);
-}
 
   const { data, error } = await window.vendeSupabase
     .from('vende_mais_assinaturas')
@@ -1838,20 +1808,11 @@ async function vendeAbrirPainelAdmin() {
 
 
 async function vendeAbrirAcessoAdmin() {
-  const email = prompt('E-mail do administrador:');
-  if (!email) return;
+  const { data: { user }, error } =
+    await window.vendeSupabase.auth.getUser();
 
-  const senha = prompt('Senha do administrador:');
-  if (!senha) return;
-
-  const { data, error } =
-    await window.vendeSupabase.auth.signInWithPassword({
-      email: email.trim(),
-      password: senha
-    });
-
-  if (error || !data.user) {
-    alert('E-mail ou senha incorretos.');
+  if (error || !user) {
+    alert('Faça login primeiro.');
     return;
   }
 
@@ -1859,7 +1820,7 @@ async function vendeAbrirAcessoAdmin() {
     await window.vendeSupabase
       .from('vende_mais_admins')
       .select('user_id')
-      .eq('user_id', data.user.id)
+      .eq('user_id', user.id)
       .maybeSingle();
 
   if (erroAdmin || !admin) {
@@ -1867,11 +1828,8 @@ async function vendeAbrirAcessoAdmin() {
     return;
   }
 
-  alert('Acesso administrativo autorizado!');
-
   await vendeAbrirPainelAdmin();
 }
-
 
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
