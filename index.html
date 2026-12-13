@@ -1875,7 +1875,7 @@ $('confirmSale').onclick=()=>{
 
   const vendidoAgora=clientMonthSales(c);
 
-  if(metaAntes>0 && vendidoAntes<metaAntes && vendidoAgora>=metaAntes){
+  if (metaAntes > 0 && vendidoAgora >= metaAntes) {
     registrarNotificacao(
       'meta100',
       'Meta atingida!',
