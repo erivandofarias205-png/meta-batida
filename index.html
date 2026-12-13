@@ -398,8 +398,48 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   Defina sua meta
 </div>
     <div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
-  <div class="hero-card mini-stat"><span>VISITAS REALIZADAS NO MÊS</span><strong id="visitsTotal">0</strong><span><b id="visitsPlanned">0</b> planejadas</span><span>CLIENTES CADASTRADOS</span><strong id="clientsTotal">0</strong></div>
- </div>
+<div class="hero-card mini-stat">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+    <div>
+      <span>CLIENTES CADASTRADOS</span>
+      <strong id="clientsTotal">0</strong>
+    </div>
+
+    <div>
+      <span>CLIENTES POSITIVADOS</span>
+      <strong id="clientsPositive">0</strong>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META SEMANAL</span>
+      <strong id="weeklyGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="weeklyGoalBar"></i></div>
+  </div>
+
+  <div style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META DIÁRIA GERAL</span>
+      <strong id="dailyGeneralGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="dailyGeneralGoalBar"></i></div>
+  </div>
+
+  <div style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META DIÁRIA DOS CLIENTES PROGRAMADOS</span>
+      <strong id="dailyClientsGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="dailyClientsGoalBar"></i></div>
+  </div>
+
+  <span id="visitsTotal" style="display:none">0</span>
+  <span id="visitsPlanned" style="display:none">0</span>
+
+</div>
 </header>
 <main class="wrap">
  <nav>
