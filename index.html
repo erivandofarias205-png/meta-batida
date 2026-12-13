@@ -373,6 +373,18 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     <h3 style="margin:0">🔔 Notificações VENDE+</h3>
     <span id="contadorNotificacoes" style="background:#e7b84b;color:#101b2a;padding:5px 10px;border-radius:20px;font-weight:800">0</span>
   </div>
+  
+<button
+  type="button"
+  id="btnAtivarPush"
+  class="btn gold"
+  style="width:100%;margin-top:12px">
+  🔔 ATIVAR NOTIFICAÇÕES NO CELULAR
+</button>
+<div id="statusPush" class="sub" style="margin-top:8px">
+  Ative para receber avisos de metas neste aparelho.
+</div>
+
   <div id="listaNotificacoes" class="sub" style="margin-top:12px">
     Nenhuma notificação no momento.
   </div>
@@ -648,6 +660,84 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   </div>
 </div>
 <script>
+
+const VAPID_PUBLIC_KEY = 'BKB3Uam4MgMDokKUsnS6ZzaiwLs1x4oniGguMmJww2S7mKkx_AWeFZNJqEgi-pNZfI4R39ohzuIXHJ4J5EtOyxg';
+function converterChaveVapid(chave) {
+  const base64 = chave.replace(/-/g, '+').replace(/_/g, '/');
+  const dados = atob(base64);
+  const saida = new Uint8Array(dados.length);
+
+  for (let i = 0; i < dados.length; i++) {
+    saida[i] = dados.charCodeAt(i);
+  }
+
+  return saida;
+}
+
+const botaoAtivarPush = document.getElementById('btnAtivarPush');
+const statusPush = document.getElementById('statusPush');
+
+if (botaoAtivarPush) {
+  botaoAtivarPush.addEventListener('click', async () => {
+    try {
+      botaoAtivarPush.disabled = true;
+      statusPush.textContent = 'Ativando notificações...';
+
+      if (!window.isSecureContext ||
+          !('serviceWorker' in navigator) ||
+          !('PushManager' in window) ||
+          !('Notification' in window)) {
+        throw new Error('Este navegador não oferece suporte às notificações push.');
+      }
+
+      const { data: userData, error: userError } =
+        await window.vendeSupabase.auth.getUser();
+
+      if (userError) throw userError;
+      if (!userData.user) {
+        throw new Error('Entre na sua conta antes de ativar as notificações.');
+      }
+
+      const permissao = await Notification.requestPermission();
+
+      if (permissao !== 'granted') {
+        throw new Error('Permissão de notificação não autorizada neste aparelho.');
+      }
+
+      const registro = await navigator.serviceWorker.ready;
+
+      let assinatura = await registro.pushManager.getSubscription();
+
+      if (!assinatura) {
+        assinatura = await registro.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: converterChaveVapid(VAPID_PUBLIC_KEY)
+        });
+      }
+
+      const { error: salvarErro } = await window.vendeSupabase
+        .from('vende_mais_push_subscriptions')
+        .upsert({
+          user_id: userData.user.id,
+          endpoint: assinatura.endpoint,
+          subscription: assinatura.toJSON(),
+          updated_at: new Date().toISOString()
+        }, {
+          onConflict: 'endpoint'
+        });
+
+      if (salvarErro) throw salvarErro;
+
+      statusPush.textContent = 'Notificações ativadas neste aparelho!';
+      botaoAtivarPush.textContent = '🔔 NOTIFICAÇÕES ATIVADAS';
+    } catch (erro) {
+      console.error('Erro ao ativar notificações:', erro);
+      statusPush.textContent = erro.message;
+    } finally {
+      botaoAtivarPush.disabled = false;
+    }
+  });
+}
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
