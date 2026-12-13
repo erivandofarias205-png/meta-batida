@@ -554,7 +554,28 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   </div>
 
 </section>
-    <footer>VENDE+ · Organização para vender mais.<br>Protótipo inicial — seus dados ficam salvos neste dispositivo.</footer>
+
+<footer>
+  VENDE+ · Organização para vender mais.<br>
+  Seus dados ficam salvos com segurança.
+
+  <div style="margin-top:10px">
+    <button
+      type="button"
+      onclick="vendeAbrirAcessoAdmin()"
+      style="
+        background:transparent;
+        border:0;
+        color:#98a2b3;
+        font-size:10px;
+        padding:4px 8px;
+        cursor:pointer;
+      ">
+      Administração
+    </button>
+  </div>
+</footer>
+
 </main>
 <div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
 
@@ -1814,6 +1835,47 @@ async function vendeAbrirPainelAdmin() {
     lista.appendChild(item);
   });
 }
+
+async function vendeAbrirAcessoAdmin() {
+  const { data: resultado } =
+    await window.vendeSupabase.auth.getUser();
+
+  const usuario = resultado?.user;
+
+  if (!usuario) {
+    alert('Faça login primeiro.');
+    return;
+  }
+
+  const { data: admin, error } = await window.vendeSupabase
+    .from('vende_mais_admins')
+    .select('user_id')
+    .eq('user_id', usuario.id)
+    .maybeSingle();
+
+  if (error || !admin) {
+    alert('Acesso não autorizado.');
+    return;
+  }
+
+  const senha = prompt('Digite sua senha administrativa:');
+
+  if (!senha) return;
+
+  const { error: erroLogin } =
+    await window.vendeSupabase.auth.signInWithPassword({
+      email: usuario.email,
+      password: senha
+    });
+
+  if (erroLogin) {
+    alert('Senha incorreta.');
+    return;
+  }
+
+  await vendeAbrirPainelAdmin();
+}
+
 function renderClients(){
  const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
  const cities=[...new Set(db.clients.map(c=>c.city).filter(Boolean))].sort();
