@@ -729,6 +729,25 @@ if (botaoAtivarPush) {
       if (salvarErro) throw salvarErro;
 
       statusPush.textContent = 'Notificações ativadas neste aparelho!';
+      const { data: resultadoPush, error: erroPush } =
+  await window.vendeSupabase.functions.invoke(
+    'vende-mais-enviar-push',
+    {
+      body: {
+        title: 'VENDE+',
+        body: 'Teste realizado! As notificações do VENDE+ estão funcionando.',
+        url: '/'
+      }
+    }
+  );
+
+if (erroPush) throw erroPush;
+
+statusPush.textContent =
+  'Teste de envio: ' + resultadoPush.enviados +
+  ' aparelho(s) receberam o envio. Falhas: ' +
+  resultadoPush.falhas + '.';
+  
       botaoAtivarPush.textContent = '🔔 NOTIFICAÇÕES ATIVADAS';
     } catch (erro) {
       console.error('Erro ao ativar notificações:', erro);
