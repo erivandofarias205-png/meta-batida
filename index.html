@@ -351,9 +351,24 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div class="section-head"><div><h2>Minha programação</h2><div class="sub">Sua rotina organizada para transformar visitas em vendas.</div></div></div>
   <div class="panel" style="margin-top:12px"><h3>Desempenho das metas</h3><div class="sub">Acompanhe o realizado e o percentual alcançado em cada período.</div><div id="visitPeriodGoals" class="period-goals"></div></div>
   <div class="toolbar">
+  
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
   <select id="scheduleCityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:180px">
     <option value="">Todas as cidades</option>
   </select>
+
+  <button type="button" class="btn" id="btnBuscarCliente">
+    🔎 Buscar cliente
+  </button>
+
+  <input
+    id="buscarClienteProgramacao"
+    type="text"
+    placeholder="Digite o nome do cliente..."
+    style="display:none;padding:10px;border:1px solid var(--line);border-radius:9px;min-width:220px"
+  >
+</div>
+
 
   <div class="switch" id="scheduleViewModes">
     <button class="active" data-view="weekday">Dia da semana</button>
@@ -1045,14 +1060,24 @@ function programacaoCard(c) {
 let activeScheduleView = 'weekday';
 
 function renderVisits() {
-  const filtroCidade = $('scheduleCityFilter').value;
+ 
+const filtroCidade = $('scheduleCityFilter').value;
+const buscaCliente = $('buscarClienteProgramacao').value
+  .trim()
+  .toLowerCase();
+
 
   const clientes = db.clients
     .filter(c =>
       c.status === 'active' &&
       Number(c.weekday) >= 1 &&
       Number(c.weekday) <= 5 &&
-      (!filtroCidade || c.city === filtroCidade)
+      
+(!filtroCidade || c.city === filtroCidade) &&
+(!buscaCliente ||
+  (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
+  c.name.toLowerCase().includes(buscaCliente))
+
     )
     .sort((a,b) =>
       (a.fantasyName || a.name).localeCompare(
@@ -1640,6 +1665,22 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
 $('scheduleCityFilter').onchange = renderVisits;
+
+$('btnBuscarCliente').onclick = () => {
+  const campo = $('buscarClienteProgramacao');
+
+  campo.style.display =
+    campo.style.display === 'none' ? 'block' : 'none';
+
+  if (campo.style.display === 'block') {
+    campo.focus();
+  } else {
+    campo.value = '';
+    renderVisits();
+  }
+};
+
+$('buscarClienteProgramacao').oninput = renderVisits;
 
 document.querySelectorAll('#scheduleViewModes button')
   .forEach(b => {
