@@ -1009,7 +1009,7 @@ const mostrarCampos = !somenteVisualizacao && (
   ).join('');
 
   return `
-    <article class="client ${c.status==='pending'?'pending':''}">
+    <article class="client ${c.status==='pending'?'pending':''} ${goal > 0 && sold >= goal ? 'meta-atingida' : ''}">
       <div>
         <h3>${esc(nomeFantasia)}</h3>
 <div class="meta">Razão Social: ${esc(c.name)}</div>
