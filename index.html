@@ -103,7 +103,25 @@ nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}n
 @media(max-width:420px){.period-goals{grid-template-columns:1fr 1fr}.period-card{padding:10px}.period-card .period-target{font-size:16px}}
 
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px}
-.client-list{display:grid;gap:10px}.client{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}
+.client-list{display:grid;gap:0}
+
+#weekdaySchedule .client,
+#citySchedule .client{
+  border-radius:0;
+  border:1px solid #d1d5db;
+  padding:14px;
+}
+
+#weekdaySchedule .client:nth-child(odd),
+#citySchedule .client:nth-child(odd){
+  background:#f1f2f4;
+}
+
+#weekdaySchedule .client:nth-child(even),
+#citySchedule .client:nth-child(even){
+  background:#dfe2e6;
+}
+  .client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}
 .client-progress i{
   display:block;
   height:100%;
@@ -425,10 +443,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </div>
 
 
-  <div class="switch" id="scheduleViewModes">
-    <button class="active" data-view="weekday">Dia da semana</button>
-    <button data-view="city">Por cidade</button>
-  </div>
+<div class="switch" id="scheduleViewModes" style="display:flex;flex-wrap:wrap;gap:8px">
+  <button class="active" data-view="weekday">SEMANA</button>
+  <button data-view="day-1">SEGUNDA</button>
+  <button data-view="day-2">TERÇA</button>
+  <button data-view="day-3">QUARTA</button>
+  <button data-view="day-4">QUINTA</button>
+  <button data-view="day-5">SEXTA</button>
+  <button data-view="city">POR CIDADE</button>
+</div>
 </div>
 
 <div id="weekdaySchedule" class="client-list"></div>
@@ -1368,29 +1391,33 @@ function programacaoCard(c) {
   `;
 }
 
-let activeScheduleView = 'weekday';
+let activeScheduleView = (() => {
+  const diaAtual = new Date().getDay();
+
+  if (diaAtual >= 1 && diaAtual <= 5) {
+    return `day-${diaAtual}`;
+  }
+
+  return 'weekday';
+})();
 
 function renderVisits() {
- 
-const filtroCidade = $('scheduleCityFilter').value;
-const buscaCliente = $('buscarClienteProgramacao').value
-  .trim()
-  .toLowerCase();
-
+  const filtroCidade = $('scheduleCityFilter').value;
+  const buscaCliente = $('buscarClienteProgramacao').value
+    .trim()
+    .toLowerCase();
 
   const clientes = db.clients
     .filter(c =>
       c.status === 'active' &&
       Number(c.weekday) >= 1 &&
       Number(c.weekday) <= 5 &&
-      
-(!filtroCidade || c.city === filtroCidade) &&
-(!buscaCliente ||
-  (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
-  c.name.toLowerCase().includes(buscaCliente))
-
+      (!filtroCidade || c.city === filtroCidade) &&
+      (!buscaCliente ||
+        (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
+        c.name.toLowerCase().includes(buscaCliente))
     )
-    .sort((a,b) =>
+    .sort((a, b) =>
       (a.fantasyName || a.name).localeCompare(
         b.fantasyName || b.name,
         'pt-BR'
@@ -1405,7 +1432,11 @@ const buscaCliente = $('buscarClienteProgramacao').value
     [5, 'SEXTA-FEIRA']
   ];
 
-  $('weekdaySchedule').innerHTML = dias.map(([numero, nome]) => {
+  const diasExibidos = activeScheduleView === 'weekday'
+    ? dias
+    : dias.filter(([numero]) => activeScheduleView === `day-${numero}`);
+
+  $('weekdaySchedule').innerHTML = diasExibidos.map(([numero, nome]) => {
     const lista = clientes.filter(c => Number(c.weekday) === numero);
 
     return `
@@ -1422,17 +1453,10 @@ const buscaCliente = $('buscarClienteProgramacao').value
   }).join('');
 
   const cidades = [...new Set(clientes.map(c => c.city).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b, 'pt-BR'));
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   $('citySchedule').innerHTML = cidades.map(cidade => {
-    const lista = clientes
-      .filter(c => c.city === cidade)
-      .sort((a,b) =>
-        (a.fantasyName || a.name).localeCompare(
-          b.fantasyName || b.name,
-          'pt-BR'
-        )
-      );
+    const lista = clientes.filter(c => c.city === cidade);
 
     return `
       <div class="panel">
@@ -1446,7 +1470,7 @@ const buscaCliente = $('buscarClienteProgramacao').value
 
   $('weekdaySchedule').classList.toggle(
     'hidden',
-    activeScheduleView !== 'weekday'
+    activeScheduleView === 'city'
   );
 
   $('citySchedule').classList.toggle(
@@ -1462,6 +1486,7 @@ const buscaCliente = $('buscarClienteProgramacao').value
       );
     });
 }
+
 function renderCities(){
   $('registeredCities').innerHTML=db.cities.length
     ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
