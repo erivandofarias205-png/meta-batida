@@ -828,10 +828,11 @@ const totalAntes = db.notifications.length;
         `meta70-${c.id}-${hoje}`
       );
     });
-}
 if (db.notifications.length > totalAntes) {
   localStorage.setItem('vendeMaisData', JSON.stringify(db));
   sincronizarDadosNuvem();
+}
+
 }
 
 window.marcarNotificacaoLida = id => {
