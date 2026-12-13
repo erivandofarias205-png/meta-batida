@@ -178,6 +178,25 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 }
 
 @media(max-width:720px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}.client{grid-template-columns:1fr}.client-right{text-align:left}.actions{justify-content:flex-start}.top{align-items:flex-start}.goal-number{font-size:27px}}
+/* TABELA DA CARTEIRA DE CLIENTES */
+#clientList {
+  display: grid;
+  gap: 12px;
+}
+
+#clientList .client {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #cbd0d6;
+}
+
+#clientList .client:nth-child(odd):not(.meta-atingida) {
+  background: #f1f2f4;
+}
+
+#clientList .client:nth-child(even):not(.meta-atingida) {
+  background: #dfe2e6;
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
