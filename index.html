@@ -367,6 +367,17 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
  <nav>
   <button data-page="clients">Clientes</button><button class="active" data-page="visits">Visitas</button><button data-page="goals">Metas</button><button data-page="reports">Relatórios</button>
  </nav>
+
+<div class="panel" id="painelNotificacoes" style="margin:12px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <h3 style="margin:0">🔔 Notificações VENDE+</h3>
+    <span id="contadorNotificacoes" style="background:#e7b84b;color:#101b2a;padding:5px 10px;border-radius:20px;font-weight:800">0</span>
+  </div>
+  <div id="listaNotificacoes" class="sub" style="margin-top:12px">
+    Nenhuma notificação no momento.
+  </div>
+</div>
+
  <section id="page-visits">
   <div class="section-head"><div><h2>Minha programação</h2><div class="sub">Sua rotina organizada para transformar visitas em vendas.</div></div></div>
   <div class="panel" style="margin-top:12px"><h3>Desempenho das metas</h3><div class="sub">Acompanhe o realizado e o percentual alcançado em cada período.</div><div id="visitPeriodGoals" class="period-goals"></div></div>
@@ -741,6 +752,95 @@ function monthKey(date=today()){return date.slice(0,7)}
 function goalForMonth(c,key){const entries=Object.entries(c.monthGoals||{}).filter(([k])=>k<=key).sort((a,b)=>a[0].localeCompare(b[0]));if(entries.length)return Number(entries[entries.length-1][1])||0;return Number(c.goal)||0}
 function currentGoal(c){const key=monthKey();if(!c.monthGoals)c.monthGoals={};if(c.monthGoals[key]===undefined)c.monthGoals[key]=goalForMonth(c,key);return Number(c.monthGoals[key])||0}
 function clientMonthSales(c,key=monthKey()){return c.sales.filter(x=>(x.date||'').slice(0,7)===key).reduce((s,x)=>s+x.amount,0)}
+
+db.notifications = Array.isArray(db.notifications) ? db.notifications : [];
+
+function registrarNotificacao(tipo, titulo, mensagem, chave) {
+  if (db.notifications.some(n => n.chave === chave)) return;
+
+  db.notifications.unshift({
+    id: crypto.randomUUID(),
+    tipo,
+    titulo,
+    mensagem,
+    chave,
+    data: new Date().toISOString(),
+    lida: false
+  });
+
+  db.notifications = db.notifications.slice(0, 100);
+}
+
+function renderNotificacoes() {
+  const lista = $('listaNotificacoes');
+  const contador = $('contadorNotificacoes');
+
+  if (!lista || !contador) return;
+
+  const pendentes = db.notifications.filter(n => !n.lida);
+  contador.textContent = pendentes.length;
+
+  if (!db.notifications.length) {
+    lista.textContent = 'Nenhuma notificação no momento.';
+    return;
+  }
+
+  lista.innerHTML = db.notifications.map(n => `
+    <div style="padding:10px;border-bottom:1px solid #e7ebf0;opacity:${n.lida ? '.6' : '1'}">
+      <strong>${n.tipo === 'meta100' ? '🏆' : '🔔'} ${n.titulo}</strong>
+      <div style="margin-top:4px">${n.mensagem}</div>
+      ${n.lida ? '<small>Já lida</small>' : `
+        <button class="btn" style="margin-top:7px;padding:6px 10px"
+          onclick="marcarNotificacaoLida('${n.id}')">Marcar como lida</button>
+      `}
+    </div>
+  `).join('');
+}
+
+function gerarAlertasMeta70() {
+  const agora = new Date();
+
+  // Só gera o alerta a partir das 7h.
+  if (agora.getHours() < 7) return;
+
+  const hoje = today();
+const totalAntes = db.notifications.length;
+
+  db.clients
+    .filter(c => c.status === 'active')
+    .forEach(c => {
+      const temVisitaHoje = db.visits.some(v =>
+        v.clientId === c.id && v.date === hoje
+      );
+
+      if (!temVisitaHoje) return;
+
+      const meta = currentGoal(c);
+      const vendido = clientMonthSales(c);
+      const percentual = meta > 0 ? vendido / meta * 100 : 0;
+
+      if (meta <= 0 || percentual < 70) return;
+
+      registrarNotificacao(
+        'meta70',
+        'Cliente próximo da meta',
+        `${c.fantasyName || c.name}: ${percentual.toFixed(0)}% atingidos. Falta ${money(Math.max(0, meta - vendido))} para alcançar a meta.`,
+        `meta70-${c.id}-${hoje}`
+      );
+    });
+}
+if (db.notifications.length > totalAntes) {
+  localStorage.setItem('vendeMaisData', JSON.stringify(db));
+  sincronizarDadosNuvem();
+}
+
+window.marcarNotificacaoLida = id => {
+  const n = db.notifications.find(x => x.id === id);
+  if (!n) return;
+  n.lida = true;
+  save();
+};
+
 function firstClientMonth(c){const keys=Object.keys(c.monthGoals||{}).sort();return keys[0]||((c.createdAt||today()).slice(0,7))}
 function monthLabel(key){const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1,12).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
 function totalSold(){return db.clients.reduce((s,c)=>s+clientMonthSales(c),0)}
@@ -1325,6 +1425,10 @@ $('goalClients').innerHTML=clientesAtivos.length
         const percentual=meta>0?(vendido/meta)*100:0;
         const nome=c.fantasyName||c.name;
 
+        const vendasMes = c.sales
+          .map((v, index) => ({ ...v, index }))
+          .filter(v => (v.date || '').slice(0, 7) === monthKey());
+
         return `
           <article class="client">
             <div>
@@ -1340,6 +1444,25 @@ $('goalClients').innerHTML=clientesAtivos.length
                 <i style="width:${Math.min(100,percentual)}%"></i>
               </div>
             </div>
+
+<div style="margin-top:10px;padding:9px;background:#f5f6f8;border-radius:9px">
+  <strong style="font-size:13px">Vendas deste mês</strong>
+
+  ${vendasMes.length ? vendasMes.map(v => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e1e5ea">
+      <div>
+        <strong>${money(v.amount)}</strong>
+        <div style="font-size:11px;color:#718096">${v.date.split('-').reverse().join('/')}</div>
+      </div>
+      <button class="btn small"
+        style="background:#d94c4c;color:white"
+        onclick="excluirVenda('${c.id}',${v.index})">
+        Excluir
+      </button>
+    </div>
+  `).join('') : '<div class="meta">Nenhuma venda neste mês.</div>'}
+</div>
+
             <div class="client-right">
               <button class="btn small gold" onclick="adjustGoal('${c.id}')">
                 Definir meta mensal
@@ -1349,6 +1472,36 @@ $('goalClients').innerHTML=clientesAtivos.length
         `;
       }).join('')
     : '<div class="empty">Cadastre clientes para definir suas metas individuais.</div>';
+}
+
+function excluirVenda(clienteId, indice) {
+  const c = db.clients.find(x => x.id === clienteId);
+  if (!c || !Array.isArray(c.sales) || !c.sales[indice]) return;
+
+  const venda = c.sales[indice];
+
+  const confirmar = confirm(
+    `Deseja excluir esta venda de ${money(venda.amount)} registrada em ${venda.date.split('-').reverse().join('/')}?`
+  );
+
+  if (!confirmar) return;
+
+  const meta = currentGoal(c);
+  const vendidoAntes = clientMonthSales(c);
+
+  c.sales.splice(indice, 1);
+
+  const vendidoDepois = clientMonthSales(c);
+
+  if (meta > 0 && vendidoAntes >= meta && vendidoDepois < meta) {
+    db.notifications = (db.notifications || []).filter(n =>
+      n.chave !== `meta100-${c.id}-${monthKey()}`
+    );
+  }
+
+  save();
+
+  alert('Venda excluída. Os valores da meta foram atualizados.');
 }
 
 function renderComparison(){
@@ -1639,14 +1792,21 @@ if($('exportReport')){
 }
 if($('reportMonth')) $('reportMonth').onchange=renderReports;
 
+
 function render(){
+  db.notifications = Array.isArray(db.notifications) ? db.notifications : [];
+
   renderHeader();
   renderVisits();
   renderClients();
   renderGoals();
   renderReports();
   renderComparison();
+
+  gerarAlertasMeta70();
+  renderNotificacoes();
 }
+
 
 window.deleteClient = id => {
   const client = db.clients.find(c => c.id === id);
@@ -1681,7 +1841,36 @@ if($('saveGoal')) $('saveGoal').onclick=()=>{
  if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
  db.goal=value;save();alert('Meta mensal atualizada. As metas diária, semanal e quinzenal foram recalculadas.');
 };
-$('confirmSale').onclick=()=>{const c=db.clients.find(x=>x.id===saleTarget),amount=Number($('saleAmount').value);if(!c||amount<=0){alert('Informe um valor de venda válido.');return}c.sales.push({amount,date:today()});$('saleModal').classList.remove('show');save()};
+
+$('confirmSale').onclick=()=>{
+  const c=db.clients.find(x=>x.id===saleTarget);
+  const amount=Number($('saleAmount').value);
+
+  if(!c||amount<=0){
+    alert('Informe um valor de venda válido.');
+    return;
+  }
+
+  const metaAntes=currentGoal(c);
+  const vendidoAntes=clientMonthSales(c);
+
+  c.sales.push({amount,date:today()});
+
+  const vendidoAgora=clientMonthSales(c);
+
+  if(metaAntes>0 && vendidoAntes<metaAntes && vendidoAgora>=metaAntes){
+    registrarNotificacao(
+      'meta100',
+      'Meta atingida!',
+      `${c.fantasyName || c.name} atingiu 100% da meta mensal. Parabéns pela conquista!`,
+      `meta100-${c.id}-${monthKey()}`
+    );
+  }
+
+  $('saleModal').classList.remove('show');
+  save();
+};
+
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
