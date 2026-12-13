@@ -457,6 +457,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 
     <div id="goalAllocationSummary" style="margin-bottom:15px"></div>
 
+<div class="field" style="margin:12px 0">
+  <input
+    id="buscarClienteMeta"
+    type="search"
+    placeholder="🔎 Buscar cliente por nome ou razão social..."
+    style="width:100%;padding:12px;border:1px solid #d7dce3;border-radius:10px"
+  >
+</div>
+
     <div id="goalClients" class="client-list"></div>
   </div>
     </section>
@@ -954,7 +963,7 @@ function clientCard(c,visit=null,somenteVisualizacao=false){
   const nomeFantasia=c.fantasyName||c.name;
 if (somenteVisualizacao) {
   return `
-    <article class="client">
+   <article class="client ${goal > 0 && sold >= goal ? 'meta-atingida' : ''}">
       <div>
         <h3>${esc(nomeFantasia)}</h3>
         <div class="meta">${esc(c.name)}</div>
@@ -1419,8 +1428,15 @@ $('goalAllocationSummary').innerHTML=`
     </div>
   </div>
 `;
-$('goalClients').innerHTML=clientesAtivos.length
-    ? clientesAtivos.map(c=>{
+
+const termoBuscaMeta = ($('buscarClienteMeta')?.value || '').trim().toLowerCase();
+
+const clientesFiltradosMeta = clientesAtivos.filter(c =>
+  `${c.fantasyName || ''} ${c.name || ''}`.toLowerCase().includes(termoBuscaMeta)
+);
+
+$('goalClients').innerHTML=clientesFiltradosMeta.length
+    clientesFiltradosMeta.map(c=>{
         const meta=currentGoal(c);
         const vendido=clientMonthSales(c);
         const percentual=meta>0?(vendido/meta)*100:0;
@@ -1876,6 +1892,12 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
 $('scheduleCityFilter').onchange = renderVisits;
+
+if ($('buscarClienteMeta')) {
+  $('buscarClienteMeta').addEventListener('input', () => {
+    renderGoals();
+  });
+}
 
 $('btnBuscarCliente').onclick = () => {
   const campo = $('buscarClienteProgramacao');
