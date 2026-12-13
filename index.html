@@ -868,7 +868,36 @@ if (botaoAtivarPush) {
     }
   };
 }
+async function verificarStatusPush() {
+  try {
+    if (!('serviceWorker' in navigator) ||
+        !('PushManager' in window) ||
+        !('Notification' in window)) {
+      statusPush.textContent = 'Notificações não disponíveis neste navegador.';
+      return;
+    }
 
+    const registro = await navigator.serviceWorker.ready;
+    const assinatura = await registro.pushManager.getSubscription();
+
+    if (assinatura && Notification.permission === 'granted') {
+      statusPush.textContent =
+        'Notificações ativadas neste aparelho.';
+
+      botaoAtivarPush.textContent =
+        '✓ NOTIFICAÇÕES ATIVADAS';
+    } else {
+      statusPush.textContent =
+        'Ative para receber avisos de metas neste aparelho.';
+
+      botaoAtivarPush.textContent =
+        '🔔 ATIVAR NOTIFICAÇÕES';
+    }
+  } catch (erro) {
+    console.error('Erro ao verificar notificações:', erro);
+  }
+}
+  
 if (botaoDesativarPush) {
   botaoDesativarPush.onclick = async () => {
     botaoDesativarPush.disabled = true;
