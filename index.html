@@ -480,16 +480,9 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </div>
 </header>
 <main class="wrap">
-<nav>
-  <button class="active" data-page="visits">VISITAS</button>
-  <button data-page="clients">CLIENTES</button>
-  <button data-page="goals">METAS</button>
-  <button data-page="reports">RELATÓRIOS</button>
-  <button data-page="instructions">INSTRUÇÕES</button>
-  <button id="btnAcessarConta" class="btn gold">
-    ENTRAR / CADASTRAR
-  </button>
-</nav>
+ <nav>
+  <button data-page="clients">Clientes</button><button class="active" data-page="visits">Visitas</button><button data-page="goals">Metas</button><button data-page="reports">Relatórios</button>
+ </nav>
 
 <div class="panel" id="painelNotificacoes" style="margin:12px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -2807,26 +2800,7 @@ $('confirmSale').onclick = async () => {
 };
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
-document.querySelectorAll('nav button[data-page]').forEach(b => {
-  b.onclick = () => {
-    const destino = $('page-' + b.dataset.page);
-
-    if (!destino) return;
-
-    document.querySelectorAll('nav button[data-page]').forEach(x => {
-      x.classList.remove('active');
-    });
-
-    b.classList.add('active');
-
-    ['clients', 'visits', 'goals', 'reports', 'instructions'].forEach(p => {
-      const el = $('page-' + p);
-      if (el) {
-        el.classList.toggle('hidden', p !== b.dataset.page);
-      }
-    });
-  };
-});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
 $('scheduleCityFilter').onchange = renderVisits;
 
