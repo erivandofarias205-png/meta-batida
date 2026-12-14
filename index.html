@@ -2807,7 +2807,26 @@ $('confirmSale').onclick = async () => {
 };
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
+document.querySelectorAll('nav button[data-page]').forEach(b => {
+  b.onclick = () => {
+    const destino = $('page-' + b.dataset.page);
+
+    if (!destino) return;
+
+    document.querySelectorAll('nav button[data-page]').forEach(x => {
+      x.classList.remove('active');
+    });
+
+    b.classList.add('active');
+
+    ['clients', 'visits', 'goals', 'reports', 'instructions'].forEach(p => {
+      const el = $('page-' + p);
+      if (el) {
+        el.classList.toggle('hidden', p !== b.dataset.page);
+      }
+    });
+  };
+});
 
 $('scheduleCityFilter').onchange = renderVisits;
 
