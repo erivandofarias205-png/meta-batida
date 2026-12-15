@@ -2760,7 +2760,7 @@ function renderComparison(){
       anteriorNome:'Semana anterior'
     },
     {
-      titulo:'Mês atual x mês anterior',
+     titulo:'M&ecirc;s atual x m&ecirc;s anterior',
       atualInicio:formatar(inicioMes),
       atualFim:hoje,
       anteriorInicio:formatar(mesAnterior),
@@ -2770,8 +2770,8 @@ function renderComparison(){
         diaAnterior,
         12
       )),
-      atualNome:'Mês atual',
-      anteriorNome:'Mesmo período anterior'
+     atualNome:'M&ecirc;s atual',
+     anteriorNome:'Mesmo per&iacute;odo anterior'
     }
   ];
 
@@ -2794,7 +2794,14 @@ function renderComparison(){
     const larguraAnterior=(anterior/maior)*100;
 
     return `
-      <div class="panel" style="margin-top:14px;padding:16px">
+      <div class="panel" style="
+  margin-top:14px;
+  padding:18px;
+  background:${periodos.indexOf(p)%2===0?'#f1f3f5':'#e2e6ea'};
+  border:1px solid #d1d5db;
+  border-radius:14px;
+  box-shadow:0 2px 5px rgba(0,0,0,.04);
+">
         <h3>${p.titulo}</h3>
 
         <div style="margin-top:18px">
