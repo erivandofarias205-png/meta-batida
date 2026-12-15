@@ -255,6 +255,98 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 #clientList .client:nth-child(even):not(.meta-atingida) {
   background: #dfe2e6;
 }
+  /* CABEÇALHOS COLORIDOS DOS RELATÓRIOS */
+.report-heading {
+  padding: 14px 16px;
+  margin: -16px -16px 15px;
+  border-radius: 14px 14px 0 0;
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .4px;
+}
+
+.report-heading.resumo {
+  background: #263f59;
+  border-bottom: 4px solid #e7b84b;
+}
+
+.report-heading.comparativo {
+  background: #173b32;
+  border-bottom: 4px solid #20a477;
+}
+
+.report-heading.cidades {
+  background: #244d79;
+  border-bottom: 4px solid #62a5e8;
+}
+
+.report-heading.resultados {
+  background: #59406e;
+  border-bottom: 4px solid #b18bd2;
+}
+
+.report-heading.detalhado {
+  background: #8a5429;
+  border-bottom: 4px solid #e6a35e;
+}
+
+.report-heading.maiores {
+  background: #263447;
+  border-bottom: 4px solid #e7b84b;
+}
+
+.comparison-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.comparison-tabs button {
+  flex: 1;
+  min-width: 100px;
+  padding: 11px 12px;
+  border: 1px solid #cbd5df;
+  border-radius: 10px;
+  background: #e9edf1;
+  color: #263447;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.comparison-tabs button.active {
+  background: #173b32;
+  color: white;
+  border-color: #173b32;
+}
+
+.report-filter-box {
+  background: #f0f2f4;
+  border: 1px solid #d6dce2;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.ranking-option {
+  margin-bottom: 9px;
+  padding: 13px;
+  border: 1px solid #d4dae1;
+  border-radius: 11px;
+  background: #f1f3f5;
+}
+
+.ranking-option:nth-child(even) {
+  background: #e2e6ea;
+}
+
+@media(max-width:600px) {
+  .comparison-tabs button {
+    min-width: 90px;
+    font-size: 11px;
+  }
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -702,7 +794,7 @@ body.vende-autenticado #btnAbrirAuth {
   </div>
 
   <div class="panel">
-    <h3>Resumo mensal</h3>
+ <h3 class="report-heading resumo">RESUMO DAS VENDAS</h3>
     <div class="field">
       <label>Escolha o mês</label>
       <select id="reportMonth"></select>
@@ -729,25 +821,58 @@ body.vende-autenticado #btnAbrirAuth {
     <p id="reportGoalPercent" class="sub"></p>
   </div>
 
-  <div class="panel">
-    <h3>Comparativo de vendas</h3>
-    <div class="sub">Cinco comparativos, com os valores das vendas registradas.</div>
-    <div id="comparisonResults"></div>
+ <div class="panel">
+  <h3 class="report-heading comparativo">COMPARATIVO DE VENDAS</h3>
+
+  <div class="sub">
+    Analise seus resultados gerais, por cidade ou por cliente.
   </div>
 
+  <div class="comparison-tabs">
+    <button type="button" class="active" data-comparison-mode="geral">
+      GERAL
+    </button>
+
+    <button type="button" data-comparison-mode="cidade">
+      POR CIDADE
+    </button>
+
+    <button type="button" data-comparison-mode="cliente">
+      POR CLIENTE
+    </button>
+  </div>
+
+  <div id="comparisonEntityField" class="report-filter-box hidden">
+    <div class="field">
+      <label id="comparisonEntityLabel">Selecione</label>
+      <select id="comparisonEntity"></select>
+    </div>
+
+    <div class="field">
+      <label>Comparar por período</label>
+      <select id="comparisonPeriodType">
+        <option value="month">Mês a mês</option>
+        <option value="year">Ano a ano</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="comparisonResults"></div>
+</div>
+
   <div class="panel">
-    <h3>Desempenho por cidade</h3>
+    <<h3 class="report-heading cidades">DESEMPENHO POR CIDADE</h3>
     <div id="reportCityTabs" class="switch"></div>
     <div id="cityReport" class="client-list"></div>
   </div>
 
   <div class="panel">
-    <h3>Análise dos resultados</h3>
+<h3 class="report-heading resultados">ANÁLISE DOS RESULTADOS</h3>
     <div id="reportInsights"></div>
   </div>
 
 <div class="panel">
-  <h3>Análise detalhada de vendas</h3>
+  <h3 class="report-heading detalhado">ANÁLISE DETALHADA DE VENDAS</h3>
   <div class="sub">Consulte resultados por cliente, cidade e período.</div>
 
   <div class="form-grid" style="margin-top:12px">
@@ -802,7 +927,47 @@ body.vende-autenticado #btnAbrirAuth {
   <div id="reportDetailedResults" class="client-list"
        style="margin-top:12px"></div>
 </div>
+<div class="panel">
+  <h3 class="report-heading maiores">MAIORES E MENORES VENDAS</h3>
 
+  <div class="sub">
+    Identifique os clientes que mais compram, os que reduziram
+    as compras e aqueles que precisam de atenção.
+  </div>
+
+  <div class="field" style="margin-top:14px">
+    <label>Tipo de análise</label>
+
+    <select id="rankingFilter">
+      <option value="maiores">Clientes com maiores vendas</option>
+      <option value="menores">Clientes com menores vendas</option>
+      <option value="semvenda">Clientes sem vendas</option>
+      <option value="queda">Clientes com queda nas vendas</option>
+      <option value="ascensao">Clientes em ascensão</option>
+      <option value="pedidos">Clientes com mais pedidos</option>
+    </select>
+  </div>
+
+  <div class="cards">
+    <div class="stat">
+      <span>Clientes analisados</span>
+      <strong id="rankingTotal">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Clientes com vendas</span>
+      <strong id="rankingWithSales">0</strong>
+    </div>
+
+    <div class="stat">
+      <span>Total vendido</span>
+      <strong id="rankingSold">R$ 0,00</strong>
+    </div>
+  </div>
+
+  <div id="rankingResults" class="client-list"
+       style="margin-top:12px"></div>
+</div>
   <div class="panel">
     <h3>Exportar relatório</h3>
     <div class="sub">Vamos disponibilizar a exportação dos resultados para Excel.</div>
@@ -2699,149 +2864,266 @@ function excluirVenda(clienteId, indice) {
   alert('Venda excluída. Os valores da meta foram atualizados.');
 }
 
-function renderComparison(){
-  const hoje=today();
-  const data=new Date(hoje+'T12:00:00');
+let comparisonMode = 'geral';
 
-  const formatar=d=>
-    `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function renderComparison() {
+  const results = $('comparisonResults');
+  const entityField = $('comparisonEntityField');
+  const entitySelect = $('comparisonEntity');
+  const entityLabel = $('comparisonEntityLabel');
+  const periodSelect = $('comparisonPeriodType');
 
-  const somarDias=(data,qtd)=>{
-    const d=new Date(data+'T12:00:00');
-    d.setDate(d.getDate()+qtd);
-    return formatar(d);
-  };
+  if (!results) return;
 
-  const inicioSemana=new Date(data);
-  inicioSemana.setDate(data.getDate()-((data.getDay()+6)%7));
+  document.querySelectorAll('[data-comparison-mode]').forEach(btn => {
+    btn.classList.toggle(
+      'active',
+      btn.dataset.comparisonMode === comparisonMode
+    );
 
-  const inicioMes=new Date(data.getFullYear(),data.getMonth(),1,12);
-  const mesAnterior=new Date(data.getFullYear(),data.getMonth()-1,1,12);
-  const diaAnterior=Math.min(
-    data.getDate(),
-    new Date(data.getFullYear(),data.getMonth(),0).getDate()
-  );
+    btn.onclick = () => {
+      comparisonMode = btn.dataset.comparisonMode;
+      renderComparison();
+    };
+  });
 
-  const periodos=[
-    {
-      titulo:'Hoje x ontem',
-      atualInicio:hoje,
-      atualFim:hoje,
-      anteriorInicio:somarDias(hoje,-1),
-      anteriorFim:somarDias(hoje,-1),
-      atualNome:'Hoje',
-      anteriorNome:'Ontem'
-    },
-    {
-      titulo:'Últimos 7 dias x 7 dias anteriores',
-      atualInicio:somarDias(hoje,-6),
-      atualFim:hoje,
-      anteriorInicio:somarDias(hoje,-13),
-      anteriorFim:somarDias(hoje,-7),
-      atualNome:'Últimos 7 dias',
-      anteriorNome:'7 dias anteriores'
-    },
-    {
-      titulo:'Últimos 30 dias x 30 dias anteriores',
-      atualInicio:somarDias(hoje,-29),
-      atualFim:hoje,
-      anteriorInicio:somarDias(hoje,-59),
-      anteriorFim:somarDias(hoje,-30),
-      atualNome:'Últimos 30 dias',
-      anteriorNome:'30 dias anteriores'
-    },
-    {
-      titulo:'Semana atual x semana anterior',
-      atualInicio:formatar(inicioSemana),
-      atualFim:hoje,
-      anteriorInicio:somarDias(formatar(inicioSemana),-7),
-      anteriorFim:somarDias(hoje,-7),
-      atualNome:'Semana atual',
-      anteriorNome:'Semana anterior'
-    },
-    {
-   titulo:'Comparativo mensal: atual x anterior',
-      atualInicio:formatar(inicioMes),
-      atualFim:hoje,
-      anteriorInicio:formatar(mesAnterior),
-      anteriorFim:formatar(new Date(
-        mesAnterior.getFullYear(),
-        mesAnterior.getMonth(),
-        diaAnterior,
-        12
-      )),
-    atualNome:'Mes atual',
-    anteriorNome:'Mesmo periodo anterior'
-    }
-  ];
+  if (comparisonMode === 'geral') {
+    entityField.classList.add('hidden');
 
-  $('comparisonResults').innerHTML=periodos.map(p=>{
-    const atual=salesBetween(p.atualInicio,p.atualFim);
-    const anterior=salesBetween(p.anteriorInicio,p.anteriorFim);
-    const maior=Math.max(atual,anterior,1);
-    const diferenca=atual-anterior;
-    const variacao=anterior>0
-      ?(diferenca/anterior)*100
-      :null;
+    const hoje = today();
+    const data = new Date(hoje + 'T12:00:00');
 
-    const situacao=diferenca>0
-      ?'Aumento nas vendas'
-      :diferenca<0
-      ?'Queda nas vendas'
-      :'Mesmo resultado';
+    const formatar = d =>
+      `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 
-    const larguraAtual=(atual/maior)*100;
-    const larguraAnterior=(anterior/maior)*100;
+    const somarDias = (data, qtd) => {
+      const d = new Date(data + 'T12:00:00');
+      d.setDate(d.getDate() + qtd);
+      return formatar(d);
+    };
 
-    return `
-      <div class="panel" style="
-  margin-top:14px;
-  padding:18px;
-  background:${periodos.indexOf(p)%2===0?'#f1f3f5':'#e2e6ea'};
-  border:1px solid #d1d5db;
-  border-radius:14px;
-  box-shadow:0 2px 5px rgba(0,0,0,.04);
-">
-        <h3>${p.titulo}</h3>
+    const inicioSemana = new Date(data);
+    inicioSemana.setDate(
+      data.getDate() - ((data.getDay()+6)%7)
+    );
 
-        <div style="margin-top:18px">
-          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px">
-            <b>${p.atualNome}</b>
-            <b>${money(atual)}</b>
+    const inicioMes = new Date(
+      data.getFullYear(), data.getMonth(), 1, 12
+    );
+
+    const mesAnterior = new Date(
+      data.getFullYear(), data.getMonth()-1, 1, 12
+    );
+
+    const diaAnterior = Math.min(
+      data.getDate(),
+      new Date(
+        data.getFullYear(),
+        data.getMonth(),
+        0
+      ).getDate()
+    );
+
+    const periodos = [
+      {
+        titulo: 'Hoje x ontem',
+        atualInicio: hoje,
+        atualFim: hoje,
+        anteriorInicio: somarDias(hoje,-1),
+        anteriorFim: somarDias(hoje,-1),
+        atualNome: 'Hoje',
+        anteriorNome: 'Ontem'
+      },
+      {
+        titulo: 'Últimos 7 dias x 7 dias anteriores',
+        atualInicio: somarDias(hoje,-6),
+        atualFim: hoje,
+        anteriorInicio: somarDias(hoje,-13),
+        anteriorFim: somarDias(hoje,-7),
+        atualNome: 'Últimos 7 dias',
+        anteriorNome: '7 dias anteriores'
+      },
+      {
+        titulo: 'Últimos 30 dias x 30 dias anteriores',
+        atualInicio: somarDias(hoje,-29),
+        atualFim: hoje,
+        anteriorInicio: somarDias(hoje,-59),
+        anteriorFim: somarDias(hoje,-30),
+        atualNome: 'Últimos 30 dias',
+        anteriorNome: '30 dias anteriores'
+      },
+      {
+        titulo: 'Semana atual x semana anterior',
+        atualInicio: formatar(inicioSemana),
+        atualFim: hoje,
+        anteriorInicio: somarDias(formatar(inicioSemana),-7),
+        anteriorFim: somarDias(hoje,-7),
+        atualNome: 'Semana atual',
+        anteriorNome: 'Semana anterior'
+      },
+      {
+        titulo: 'Mês atual x mês anterior',
+        atualInicio: formatar(inicioMes),
+        atualFim: hoje,
+        anteriorInicio: formatar(mesAnterior),
+        anteriorFim: formatar(new Date(
+          mesAnterior.getFullYear(),
+          mesAnterior.getMonth(),
+          diaAnterior,
+          12
+        )),
+        atualNome: 'Mês atual',
+        anteriorNome: 'Mesmo período anterior'
+      }
+    ];
+
+    results.innerHTML = periodos.map((p, i) => {
+      const atual = salesBetween(p.atualInicio,p.atualFim);
+      const anterior = salesBetween(p.anteriorInicio,p.anteriorFim);
+      const maior = Math.max(atual,anterior,1);
+      const diferenca = atual-anterior;
+      const variacao = anterior > 0
+        ? diferenca/anterior*100
+        : null;
+
+      return `
+        <div class="panel ranking-option">
+          <h3>${p.titulo}</h3>
+
+          <p><b>${p.atualNome}</b>
+          <span style="float:right">${money(atual)}</span></p>
+
+          <div class="progress">
+            <i style="width:${atual/maior*100}%;background:#159765"></i>
           </div>
-          <div style="height:17px;background:#edf0f4;border-radius:20px;overflow:hidden">
-            <div style="height:100%;width:${larguraAtual}%;background:#159765;border-radius:20px"></div>
-          </div>
-        </div>
 
-        <div style="margin-top:16px">
-          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:7px">
-            <b>${p.anteriorNome}</b>
-            <b>${money(anterior)}</b>
-          </div>
-          <div style="height:17px;background:#edf0f4;border-radius:20px;overflow:hidden">
-            <div style="height:100%;width:${larguraAnterior}%;background:#4385d1;border-radius:20px"></div>
-          </div>
-        </div>
+          <p><b>${p.anteriorNome}</b>
+          <span style="float:right">${money(anterior)}</span></p>
 
-        <div style="margin-top:17px;padding-top:12px;border-top:1px solid #e7ebf0">
-          <div style="font-size:12px;color:#718096">Diferença entre os períodos</div>
+          <div class="progress">
+            <i style="width:${anterior/maior*100}%;background:#4385d1"></i>
+          </div>
+
+          <hr>
+
+          <div class="meta">Diferença entre os períodos</div>
+
           <strong style="font-size:20px;color:${diferenca>=0?'#159765':'#d94c4c'}">
             ${diferenca>0?'+':''}${money(diferenca)}
           </strong>
-          <div class="sub" style="margin-top:5px">
-            ${situacao} · ${
-              variacao===null
-                ?'Sem vendas no período anterior para calcular percentual'
-                :`${variacao>0?'+':''}${variacao.toFixed(1)}% em relação ao anterior`
-            }
+
+          <div class="sub">
+            ${variacao===null
+              ? 'Sem vendas no período anterior para calcular percentual'
+              : `${variacao>0?'+':''}${variacao.toFixed(1)}% em relação ao anterior`}
           </div>
         </div>
-      </div>
-    `;
-  }).join('');
-}
+      `;
+    }).join('');
 
+    return;
+  }
+
+  entityField.classList.remove('hidden');
+
+  const cidades = [...new Set(
+    db.clients.map(c => c.city).filter(Boolean)
+  )].sort((a,b) => a.localeCompare(b,'pt-BR'));
+
+  const clientes = [...db.clients].sort((a,b) =>
+    (a.fantasyName || a.name || '').localeCompare(
+      b.fantasyName || b.name || '',
+      'pt-BR'
+    )
+  );
+
+  const lista = comparisonMode === 'cidade'
+    ? cidades.map(c => ({id:c,nome:c}))
+    : clientes.map(c => ({
+        id:String(c.id),
+        nome:c.fantasyName || c.name || 'Sem nome'
+      }));
+
+  entityLabel.textContent = comparisonMode === 'cidade'
+    ? 'Selecione a cidade'
+    : 'Selecione o cliente';
+
+  const valorAnterior = entitySelect.value;
+
+  entitySelect.innerHTML = lista.map(item =>
+    `<option value="${esc(item.id)}">${esc(item.nome)}</option>`
+  ).join('');
+
+  if (lista.some(item => String(item.id) === valorAnterior)) {
+    entitySelect.value = valorAnterior;
+  }
+
+  if (!lista.length) {
+    results.innerHTML =
+      '<div class="empty">Não há dados cadastrados para esta análise.</div>';
+    return;
+  }
+
+  const escolhido = entitySelect.value;
+  const tipo = periodSelect.value;
+
+  const clientesSelecionados = db.clients.filter(c =>
+    comparisonMode === 'cidade'
+      ? c.city === escolhido
+      : String(c.id) === escolhido
+  );
+
+  const grupos = {};
+
+  clientesSelecionados.forEach(c => {
+    (Array.isArray(c.sales) ? c.sales : []).forEach(v => {
+      const data = String(v.date || '').slice(0,10);
+      const valor = Number(v.amount) || 0;
+
+      if (!data || valor <= 0) return;
+
+      const chave = tipo === 'month'
+        ? data.slice(0,7)
+        : data.slice(0,4);
+
+      grupos[chave] = (grupos[chave] || 0) + valor;
+    });
+  });
+
+  const resultados = Object.entries(grupos)
+    .sort((a,b) => a[0].localeCompare(b[0]));
+
+  results.innerHTML = resultados.length
+    ? resultados.map(([periodo,total],i) => {
+        const anterior = resultados[i-1]?.[1] || 0;
+        const diferenca = total-anterior;
+        const maior = Math.max(
+          ...resultados.map(item => item[1]),
+          1
+        );
+
+        return `
+          <div class="ranking-option">
+            <b>${tipo === 'month'
+              ? monthLabel(periodo)
+              : periodo}</b>
+
+            <strong style="float:right">${money(total)}</strong>
+
+            <div class="progress">
+              <i style="width:${total/maior*100}%;background:#159765"></i>
+            </div>
+
+            <div class="meta">
+              ${i === 0
+                ? 'Primeiro período com vendas'
+                : `Diferença para o período anterior: ${diferenca>0?'+':''}${money(diferenca)}`}
+            </div>
+          </div>
+        `;
+      }).join('')
+    : '<div class="empty">Nenhuma venda encontrada para esta seleção.</div>';
+}
 let selectedReportCity='Todas';
 function renderReports(){
  const current=monthKey(),firsts=db.clients.map(firstClientMonth).sort(),first=firsts[0]||current;
@@ -3077,7 +3359,110 @@ function renderDetailedReport() {
       `).join('')
     : '<div class="empty">Nenhuma venda encontrada nesse filtro.</div>';
 }
+function renderSalesRanking() {
+  const filtro = $('rankingFilter')?.value || 'maiores';
+  const atual = monthKey();
 
+  const dataAnterior = new Date(atual + '-01T12:00:00');
+  dataAnterior.setMonth(dataAnterior.getMonth()-1);
+
+  const mesAnterior =
+    dataAnterior.getFullYear() + '-' +
+    String(dataAnterior.getMonth()+1).padStart(2,'0');
+
+  const dados = db.clients.map(c => {
+    const vendas = Array.isArray(c.sales) ? c.sales : [];
+
+    const totalAtual = vendas
+      .filter(v => String(v.date || '').slice(0,7) === atual)
+      .reduce((s,v) => s + (Number(v.amount)||0),0);
+
+    const totalAnterior = vendas
+      .filter(v => String(v.date || '').slice(0,7) === mesAnterior)
+      .reduce((s,v) => s + (Number(v.amount)||0),0);
+
+    const quantidade = vendas.filter(v =>
+      String(v.date || '').slice(0,7) === atual &&
+      Number(v.amount) > 0
+    ).length;
+
+    return {
+      nome: c.fantasyName || c.name || 'Sem nome',
+      cidade: c.city || 'Sem cidade',
+      atual: totalAtual,
+      anterior: totalAnterior,
+      quantidade
+    };
+  });
+
+  const totalGeral = dados.reduce((s,c) => s+c.atual,0);
+  const comVendas = dados.filter(c => c.atual>0).length;
+
+  $('rankingTotal').textContent = dados.length;
+  $('rankingWithSales').textContent = comVendas;
+  $('rankingSold').textContent = money(totalGeral);
+
+  let lista = [...dados];
+
+  if (filtro === 'maiores') {
+    lista = lista.filter(c => c.atual>0)
+      .sort((a,b) => b.atual-a.atual);
+  }
+
+  if (filtro === 'menores') {
+    lista = lista.filter(c => c.atual>0)
+      .sort((a,b) => a.atual-b.atual);
+  }
+
+  if (filtro === 'semvenda') {
+    lista = lista.filter(c => c.atual===0);
+  }
+
+  if (filtro === 'queda') {
+    lista = lista.filter(c =>
+      c.anterior>0 && c.atual<c.anterior
+    ).sort((a,b) =>
+      (a.atual-a.anterior)-(b.atual-b.anterior)
+    );
+  }
+
+  if (filtro === 'ascensao') {
+    lista = lista.filter(c =>
+      c.atual>c.anterior
+    ).sort((a,b) =>
+      (b.atual-b.anterior)-(a.atual-a.anterior)
+    );
+  }
+
+  if (filtro === 'pedidos') {
+    lista = lista.filter(c => c.quantidade>0)
+      .sort((a,b) => b.quantidade-a.quantidade);
+  }
+
+  $('rankingResults').innerHTML = lista.length
+    ? lista.map((c,i) => `
+        <article class="ranking-option">
+          <div>
+            <b>${i+1}º - ${esc(c.nome)}</b>
+            <div class="meta">${esc(c.cidade)}</div>
+          </div>
+
+          <div style="margin-top:9px">
+            <strong>${money(c.atual)}</strong>
+            <div class="meta">
+              ${c.quantidade} venda(s) neste mês
+            </div>
+          </div>
+
+          ${filtro === 'queda' || filtro === 'ascensao'
+            ? `<div class="meta">
+                Mês anterior: ${money(c.anterior)}
+              </div>`
+            : ''}
+        </article>
+      `).join('')
+    : '<div class="empty">Nenhum cliente encontrado nesta análise.</div>';
+}
   function exportMonthlyReport(){
   const key=$('reportMonth').value||monthKey();
 
@@ -3124,7 +3509,27 @@ if($('exportReport')){
   $('exportReport').onclick=exportMonthlyReport;
 }
 if($('reportMonth')) $('reportMonth').onchange=renderReports;
-[
+if ($('comparisonEntity')) {
+  $('comparisonEntity').addEventListener(
+    'change',
+    renderComparison
+  );
+}
+
+if ($('comparisonPeriodType')) {
+  $('comparisonPeriodType').addEventListener(
+    'change',
+    renderComparison
+  );
+}
+
+if ($('rankingFilter')) {
+  $('rankingFilter').addEventListener(
+    'change',
+    renderSalesRanking
+  );
+}
+  [
   'reportDateStart',
   'reportDateEnd',
   'reportFilterCity',
@@ -3144,7 +3549,8 @@ function render(){
   renderClients();
   renderGoals();
   renderReports();
-  renderComparison();
+renderComparison();
+renderSalesRanking();
 
   gerarAlertasMeta70();
   renderNotificacoes();
