@@ -1414,14 +1414,17 @@ const metaSemanal = goal / 4;
 
   const vendidoSemana = db.clients.reduce((total, c) =>
     total + c.sales
-      .filter(v => v.date >= inicioSemanaKey && v.date <= fimSemanaKey)
+      .filter(v => {
+  const dataVenda = String(v.date || '').slice(0, 10);
+  return dataVenda >= inicioSemanaKey && dataVenda <= fimSemanaKey;
+})
       .reduce((s, v) => s + Number(v.amount || 0), 0)
   , 0);
 
   // Clientes ativos com visita programada para hoje, sem duplicar cliente
   const idsClientesHoje = [...new Set(
     db.visits
-      .filter(v => v.date === hoje)
+     .filter(v => String(v.date || '').slice(0, 10) === hoje)
       .map(v => v.clientId)
   )];
 
