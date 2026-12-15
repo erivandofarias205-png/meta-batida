@@ -547,19 +547,14 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
  <div class="toolbar">
   
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-  <select id="scheduleCityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:180px">
-    <option value="">Todas as cidades</option>
-  </select>
 
-  <button type="button" class="btn" id="btnBuscarCliente">
-    🔎 Buscar cliente
-  </button>
-
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
   <input
     id="buscarClienteProgramacao"
-    type="text"
-    placeholder="Digite o nome do cliente..."
-    style="display:none;padding:10px;border:1px solid var(--line);border-radius:9px;min-width:220px"
+    type="search"
+    placeholder="🔎 Buscar cliente pelo nome..."
+    autocomplete="off"
+    style="flex:1;min-width:240px;padding:12px;border:1px solid var(--line);border-radius:9px"
   >
 </div>
 
@@ -1508,7 +1503,7 @@ const metaClientesHoje = clientesHoje.reduce((total, c) => {
 const atualizarIndicador = (valorId, barraId, meta, realizado) => {
   const valor = $(valorId);
   const barra = $(barraId);
-  const detalhe = $(valorId + 'Details');
+ const detalhe = $(valorId.replace('Value', '') + 'Details');
 
   if (!valor || !barra) return;
 
@@ -1813,18 +1808,18 @@ let activeScheduleView = (() => {
 })();
 
 function renderVisits() {
-  const filtroCidade = $('scheduleCityFilter').value;
   const buscaCliente = $('buscarClienteProgramacao').value
     .trim()
     .toLowerCase();
+
+  const clientes = db.clients
 
   const clientes = db.clients
     .filter(c =>
       c.status === 'active' &&
       Number(c.weekday) >= 1 &&
       Number(c.weekday) <= 5 &&
-      (!filtroCidade || c.city === filtroCidade) &&
-      (!buscaCliente ||
+            (!buscaCliente ||
         (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
         c.name.toLowerCase().includes(buscaCliente))
     )
@@ -2944,27 +2939,12 @@ $('confirmSale').onclick = async () => {
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
 
-$('scheduleCityFilter').onchange = renderVisits;
-
 if ($('buscarClienteMeta')) {
   $('buscarClienteMeta').addEventListener('input', () => {
     renderGoals();
   });
 }
 
-$('btnBuscarCliente').onclick = () => {
-  const campo = $('buscarClienteProgramacao');
-
-  campo.style.display =
-    campo.style.display === 'none' ? 'block' : 'none';
-
-  if (campo.style.display === 'block') {
-    campo.focus();
-  } else {
-    campo.value = '';
-    renderVisits();
-  }
-};
 
 $('buscarClienteProgramacao').oninput = renderVisits;
 
