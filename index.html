@@ -982,11 +982,15 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:0}}catch(e){return {clients:[],visits:[],goal:0}}};
 let db=read(), saleTarget=null;db.cities=Array.isArray(db.cities)?db.cities:[];db.clients.forEach(c=>{if(c.city&&!db.cities.some(x=>x.toLowerCase()===c.city.toLowerCase()))db.cities.push(c.city)});db.clients.forEach(c=>{if(!c.monthGoals)c.monthGoals={};if(!Array.isArray(c.sales))c.sales=[];});
+
+  
+let versaoDadosVende = 1;
+let filaSincronizacaoVende = Promise.resolve();
+
 function save() {
   localStorage.setItem('vendeMaisData', JSON.stringify(db));
   render();
-
- return sincronizarDadosNuvem(db);
+  return sincronizarDadosNuvem(db);
 }
 
 async function carregarDadosNuvem() {
@@ -1000,7 +1004,7 @@ async function carregarDadosNuvem() {
 
   const { data, error } = await window.vendeSupabase
     .from('vende_mais_dados')
-    .select('dados')
+    .select('dados, versao')
     .eq('user_id', userId)
     .maybeSingle();
 
@@ -1008,27 +1012,31 @@ async function carregarDadosNuvem() {
 
   if (data && data.dados) {
     db = data.dados;
+    versaoDadosVende = Number(data.versao) || 1;
+
     db.clients = Array.isArray(db.clients) ? db.clients : [];
     db.visits = Array.isArray(db.visits) ? db.visits : [];
     db.cities = Array.isArray(db.cities) ? db.cities : [];
 
     localStorage.setItem('vendeMaisData', JSON.stringify(db));
   } else {
-    const { error: saveError } = await window.vendeSupabase
-      .from('vende_mais_dados')
-      .insert({
-        user_id: userId,
-        dados: db
-      });
+    const { data: novoRegistro, error: saveError } =
+      await window.vendeSupabase
+        .from('vende_mais_dados')
+        .insert({
+          user_id: userId,
+          dados: db
+        })
+        .select('versao')
+        .single();
 
     if (saveError) throw saveError;
+
+    versaoDadosVende = Number(novoRegistro.versao) || 1;
   }
 
   render();
 }
-
-
-let filaSincronizacaoVende = Promise.resolve();
 
 async function sincronizarDadosNuvem(dadosParaSalvar = db) {
   const copiaDados = JSON.parse(JSON.stringify(dadosParaSalvar));
@@ -1036,26 +1044,37 @@ async function sincronizarDadosNuvem(dadosParaSalvar = db) {
   filaSincronizacaoVende = filaSincronizacaoVende
     .catch(() => false)
     .then(async () => {
-      const { data: userData, error: userError } =
-        await window.vendeSupabase.auth.getUser();
-
-      if (userError) throw userError;
-      if (!userData.user) {
-        throw new Error('Usuário não autenticado.');
-      }
-
-      const { error } = await window.vendeSupabase
-        .from('vende_mais_dados')
-        .upsert({
-          user_id: userData.user.id,
-          dados: copiaDados,
-          updated_at: new Date().toISOString()
-        });
+      const { data, error } = await window.vendeSupabase.rpc(
+        'vende_mais_salvar_dados',
+        {
+          p_dados: copiaDados,
+          p_versao_esperada: versaoDadosVende
+        }
+      );
 
       if (error) throw error;
 
+      const resultado = Array.isArray(data) ? data[0] : data;
+
+      if (!resultado || !resultado.sucesso) {
+        window.vendeMaisErroSincronizacao = true;
+
+        alert(
+          'ATENÇÃO: os dados foram alterados em outro aparelho. ' +
+          'Esta gravação não foi aplicada para evitar sobrescrever informações. ' +
+          'Não feche o aplicativo. Atualize os dados antes de continuar.'
+        );
+
+        return false;
+      }
+
+      versaoDadosVende = Number(resultado.nova_versao);
       window.vendeMaisErroSincronizacao = false;
-      console.log('VENDE+: dados confirmados no Supabase.');
+
+      console.log(
+        'VENDE+: dados confirmados. Versão:',
+        versaoDadosVende
+      );
 
       return true;
     })
@@ -1064,8 +1083,9 @@ async function sincronizarDadosNuvem(dadosParaSalvar = db) {
       window.vendeMaisErroSincronizacao = true;
 
       alert(
-        'ATENÇÃO: os dados estão no aparelho, mas não foram ' +
-        'confirmados no servidor. Verifique a conexão.'
+        'ATENÇÃO: o servidor não confirmou o salvamento. ' +
+        'Os dados continuam neste aparelho. Não feche o aplicativo ' +
+        'até verificar a conexão.'
       );
 
       return false;
