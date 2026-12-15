@@ -27,7 +27,7 @@ header{background:linear-gradient(135deg,var(--navy),#203954);color:white;paddin
 .marca-topo img {
   display:block;
   width:100%;
-  height:auto;
+  height:auto;f
 }
 
 .month {
@@ -449,6 +449,32 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 .report-export-actions button:hover {
   filter: brightness(1.15);
 }
+  /* VISITAS - CARTÕES DE CLIENTES */
+#weekdaySchedule .client-list,
+#citySchedule .client-list {
+  display: grid;
+  gap: 16px;
+}
+
+#weekdaySchedule .client-list > .client,
+#citySchedule .client-list > .client {
+  box-sizing: border-box;
+  padding: 17px;
+  margin: 0;
+  border: 1px solid #c5cbd2;
+  border-radius: 13px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+}
+
+#weekdaySchedule .client-list > .client:nth-child(odd):not(.meta-atingida),
+#citySchedule .client-list > .client:nth-child(odd):not(.meta-atingida) {
+  background: #f1f2f4;
+}
+
+#weekdaySchedule .client-list > .client:nth-child(even):not(.meta-atingida),
+#citySchedule .client-list > .client:nth-child(even):not(.meta-atingida) {
+  background: #dfe2e6;
+    }
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
