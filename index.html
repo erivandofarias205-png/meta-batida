@@ -413,6 +413,17 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 .report-collapse > summary.report-heading {
   margin-top: 0;
 }
+  .btn-export-panel {
+  display: block;
+  margin: 12px 16px;
+  padding: 10px 16px;
+  background: #263f59;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -3542,6 +3553,50 @@ function renderSalesRanking() {
       `).join('')
     : '<div class="empty">Nenhum cliente encontrado nesta análise.</div>';
 }
+  function exportReportPanel(button) {
+  const panel = button.closest('details.report-collapse');
+  if (!panel) return;
+
+  const titulo = panel.querySelector('summary').textContent.trim();
+
+  const linhasTexto = panel.innerText
+    .split('\n')
+    .map(x => x.trim())
+    .filter(x => x && x !== 'EXPORTAR CSV' && x !== '+' && x !== '−');
+
+  const linhas = [
+    ['Relatório', titulo],
+    ['Informação']
+  ];
+
+  linhasTexto.forEach(x => linhas.push([x]));
+
+  const csv = '\uFEFF' + linhas.map(l =>
+    l.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')
+  ).join('\r\n');
+
+  const blob = new Blob([csv], {
+    type: 'text/csv;charset=utf-8;'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = 'VENDE-Relatorio.csv';
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+document.addEventListener('click', function(event) {
+  const botao = event.target.closest('[data-export-panel]');
+  if (!botao) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  exportReportPanel(botao);
+});
   function exportMonthlyReport(){
   const key=$('reportMonth').value||monthKey();
 
