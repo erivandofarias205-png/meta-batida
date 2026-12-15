@@ -3883,67 +3883,93 @@ if($('saveGoal')) $('saveGoal').onclick=()=>{
  db.goal=value;save();alert('Meta mensal atualizada. As metas diária, semanal e quinzenal foram recalculadas.');
 };
 
+
 $('confirmSale').onclick = async () => {
+  const botao = $('confirmSale');
   const c = db.clients.find(x => x.id === saleTarget);
   const amount = Number($('saleAmount').value);
 
-  if (!c || amount <= 0) {
+  if (!c || !Number.isFinite(amount) || amount <= 0) {
     alert('Informe um valor de venda válido.');
     return;
   }
 
-  const metaAntes = currentGoal(c);
-  const vendidoAntes = clientMonthSales(c);
+  if (botao.disabled) return;
 
-  c.sales.push({
-    amount,
-    date: today()
-  });
+  botao.disabled = true;
+  botao.textContent = 'SALVANDO NA NUVEM...';
 
-  const vendidoAgora = clientMonthSales(c);
+  try {
+    if (!Array.isArray(c.sales)) c.sales = [];
 
-  const atingiuAgora =
-    metaAntes > 0 &&
-    vendidoAntes < metaAntes &&
-    vendidoAgora >= metaAntes;
+    const metaAntes = currentGoal(c);
+    const vendidoAntes = clientMonthSales(c);
 
-  if (atingiuAgora) {
-    const nome = c.fantasyName || c.name;
+    c.sales.push({
+      id: crypto.randomUUID(),
+      amount,
+      date: today()
+    });
 
-    const mensagem =
-      `${nome} atingiu 100% da meta mensal. Parabéns pela conquista!`;
+    const vendidoAgora = clientMonthSales(c);
 
-    registrarNotificacao(
-      'meta100',
-      'Meta atingida!',
-      mensagem,
-      `meta100-${c.id}-${monthKey()}`
-    );
-  }
+    const atingiuAgora =
+      metaAntes > 0 &&
+      vendidoAntes < metaAntes &&
+      vendidoAgora >= metaAntes;
 
-  $('saleModal').classList.remove('show');
-  save();
+    if (atingiuAgora) {
+      const nome = c.fantasyName || c.name;
 
-  if (atingiuAgora) {
-    try {
-      const { error } = await window.vendeSupabase.functions.invoke(
-        'vende-mais-enviar-push',
-        {
-          body: {
-            title: '🏆 META ATINGIDA!',
-            body: `${c.fantasyName || c.name} atingiu 100% da meta mensal!`,
-            url: '/'
-          }
-        }
+      registrarNotificacao(
+        'meta100',
+        'Meta atingida!',
+        `${nome} atingiu 100% da meta mensal. Parabéns!`,
+        `meta100-${c.id}-${monthKey()}`
       );
-
-      if (error) throw error;
-
-    } catch (erro) {
-      console.error('Erro ao enviar aviso de meta:', erro);
     }
+
+    const salvo = await save();
+
+    if (!salvo) {
+      alert(
+        'A venda ainda não foi confirmada na nuvem. ' +
+        'Não feche o aplicativo. Verifique a conexão.'
+      );
+      return;
+    }
+
+    $('saleModal').classList.remove('show');
+    $('saleAmount').value = '';
+
+    alert('Venda salva com sucesso na nuvem!');
+
+    if (atingiuAgora) {
+      try {
+        await window.vendeSupabase.functions.invoke(
+          'vende-mais-enviar-push',
+          {
+            body: {
+              title: '🏆 META ATINGIDA!',
+              body: `${c.fantasyName || c.name} atingiu 100% da meta mensal!`,
+              url: '/'
+            }
+          }
+        );
+      } catch (erro) {
+        console.error('Erro ao enviar aviso:', erro);
+      }
+    }
+
+  } catch (erro) {
+    console.error('Erro ao registrar venda:', erro);
+    alert('Erro ao salvar a venda: ' + erro.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = 'Adicionar venda';
   }
 };
+
 
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove('show'));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['clients','visits','goals','reports'].forEach(p=>{const el=$('page-'+p);if(el)el.classList.toggle('hidden',p!==b.dataset.page)})});
