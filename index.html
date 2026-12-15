@@ -746,6 +746,63 @@ body.vende-autenticado #btnAbrirAuth {
     <div id="reportInsights"></div>
   </div>
 
+<div class="panel">
+  <h3>Análise detalhada de vendas</h3>
+  <div class="sub">Consulte resultados por cliente, cidade e período.</div>
+
+  <div class="form-grid" style="margin-top:12px">
+    <div class="field">
+      <label>Data inicial</label>
+      <input type="date" id="reportDateStart">
+    </div>
+    <div class="field">
+      <label>Data final</label>
+      <input type="date" id="reportDateEnd">
+    </div>
+    <div class="field">
+      <label>Cidade</label>
+      <select id="reportFilterCity">
+        <option value="">Todas as cidades</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Cliente</label>
+      <select id="reportFilterClient">
+        <option value="">Todos os clientes</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Agrupar resultados por</label>
+      <select id="reportGroupBy">
+        <option value="client">Cliente</option>
+        <option value="city">Cidade</option>
+        <option value="day">Dia</option>
+        <option value="week">Semana</option>
+        <option value="month">Mês</option>
+        <option value="year">Ano</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cards" style="margin-top:12px">
+    <div class="stat">
+      <span>Total vendido</span>
+      <strong id="reportFilteredTotal">R$ 0,00</strong>
+    </div>
+    <div class="stat">
+      <span>Quantidade de vendas</span>
+      <strong id="reportFilteredCount">0</strong>
+    </div>
+    <div class="stat">
+      <span>Clientes com vendas</span>
+      <strong id="reportFilteredClients">0</strong>
+    </div>
+  </div>
+
+  <div id="reportDetailedResults" class="client-list"
+       style="margin-top:12px"></div>
+</div>
+
   <div class="panel">
     <h3>Exportar relatório</h3>
     <div class="sub">Vamos disponibilizar a exportação dos resultados para Excel.</div>
@@ -2881,9 +2938,141 @@ $('reportInsights').innerHTML = dadosCidades.length
     </div>
   `
   : '<div class="sub">Cadastre clientes para começar a receber análises.</div>';
+
+  prepararFiltrosRelatorio();
+  renderDetailedReport();
 }
 
 function exportMonthlyReport(){
+  
+function prepararFiltrosRelatorio() {
+  const citySelect = $('reportFilterCity');
+  const clientSelect = $('reportFilterClient');
+
+  if (!citySelect || !clientSelect) return;
+
+  const cidadeAtual = citySelect.value;
+  const clienteAtual = clientSelect.value;
+
+  const cidades = [...new Set(
+    db.clients.map(c => c.city).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+  citySelect.innerHTML =
+    '<option value="">Todas as cidades</option>' +
+    cidades.map(c =>
+      `<option value="${esc(c)}">${esc(c)}</option>`
+    ).join('');
+
+  citySelect.value = cidades.includes(cidadeAtual)
+    ? cidadeAtual : '';
+
+  const clientes = [...db.clients].sort((a, b) =>
+    (a.fantasyName || a.name || '').localeCompare(
+      b.fantasyName || b.name || '', 'pt-BR'
+    )
+  );
+
+  clientSelect.innerHTML =
+    '<option value="">Todos os clientes</option>' +
+    clientes.map(c =>
+      `<option value="${esc(String(c.id))}">
+        ${esc(c.fantasyName || c.name || 'Sem nome')}
+      </option>`
+    ).join('');
+
+  clientSelect.value = clientes.some(
+    c => String(c.id) === clienteAtual
+  ) ? clienteAtual : '';
+}
+
+function renderDetailedReport() {
+  const start = $('reportDateStart')?.value || '';
+  const end = $('reportDateEnd')?.value || '';
+  const city = $('reportFilterCity')?.value || '';
+  const clientId = $('reportFilterClient')?.value || '';
+  const groupBy = $('reportGroupBy')?.value || 'client';
+
+  const clientes = db.clients.filter(c =>
+    (!city || c.city === city) &&
+    (!clientId || String(c.id) === clientId)
+  );
+
+  const vendas = [];
+
+  clientes.forEach(c => {
+    (Array.isArray(c.sales) ? c.sales : []).forEach(v => {
+      const date = String(v.date || '').slice(0, 10);
+      const amount = Number(v.amount) || 0;
+
+      if (!date || amount <= 0) return;
+      if (start && date < start) return;
+      if (end && date > end) return;
+
+      let grupo = '';
+
+      if (groupBy === 'client') {
+        grupo = c.fantasyName || c.name || 'Sem nome';
+      } else if (groupBy === 'city') {
+        grupo = c.city || 'Sem cidade';
+      } else if (groupBy === 'day') {
+        grupo = date.split('-').reverse().join('/');
+      } else if (groupBy === 'week') {
+        const d = new Date(date + 'T12:00:00');
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        grupo = 'Semana de ' + d.toLocaleDateString('pt-BR');
+      } else if (groupBy === 'month') {
+        grupo = date.slice(0, 7).split('-').reverse().join('/');
+      } else {
+        grupo = date.slice(0, 4);
+      }
+
+      vendas.push({
+        grupo,
+        cliente: c.fantasyName || c.name || 'Sem nome',
+        valor: amount
+      });
+    });
+  });
+
+  const total = vendas.reduce((s, v) => s + v.valor, 0);
+
+  $('reportFilteredTotal').textContent = money(total);
+  $('reportFilteredCount').textContent = vendas.length;
+  $('reportFilteredClients').textContent =
+    new Set(vendas.map(v => v.cliente)).size;
+
+  const grupos = {};
+
+  vendas.forEach(v => {
+    if (!grupos[v.grupo]) {
+      grupos[v.grupo] = { total: 0, quantidade: 0 };
+    }
+
+    grupos[v.grupo].total += v.valor;
+    grupos[v.grupo].quantidade++;
+  });
+
+  const resultados = Object.entries(grupos)
+    .sort((a, b) => b[1].total - a[1].total);
+
+  $('reportDetailedResults').innerHTML = resultados.length
+    ? resultados.map(([nome, dados]) => `
+        <article class="client" style="margin-bottom:9px">
+          <div>
+            <h3>${esc(nome)}</h3>
+            <div class="meta">
+              ${dados.quantidade} venda(s)
+            </div>
+          </div>
+          <div class="client-right">
+            <strong>${money(dados.total)}</strong>
+          </div>
+        </article>
+      `).join('')
+    : '<div class="empty">Nenhuma venda encontrada nesse filtro.</div>';
+}
+
   const key=$('reportMonth').value||monthKey();
 
   const clientes=db.clients.filter(c=>firstClientMonth(c)<=key);
@@ -2929,7 +3118,17 @@ if($('exportReport')){
   $('exportReport').onclick=exportMonthlyReport;
 }
 if($('reportMonth')) $('reportMonth').onchange=renderReports;
-
+[
+  'reportDateStart',
+  'reportDateEnd',
+  'reportFilterCity',
+  'reportFilterClient',
+  'reportGroupBy'
+].forEach(id => {
+  if ($(id)) {
+    $(id).addEventListener('change', renderDetailedReport);
+  }
+});
 
 function render(){
   db.notifications = Array.isArray(db.notifications) ? db.notifications : [];
