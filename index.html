@@ -3614,7 +3614,14 @@ function exportarPainel(button, formato) {
 
   if (formato === 'excel') {
     const csv = '\uFEFF' +
-      [['Relatório', titulo], ['Conteúdo', texto]]
+     [
+  ['Relatório', titulo],
+  ['Conteúdo', texto],
+  [''],
+  ['VENDE+', window.location.origin],
+  ['Desenvolvimento', 'EF CREATIONS'],
+  ['Contato', '88 99662-3259']
+]
       .map(l => l.map(v =>
         '"' + String(v).replace(/"/g, '""') + '"'
       ).join(';')).join('\r\n');
@@ -3661,6 +3668,23 @@ function exportarPainel(button, formato) {
   });
 
   const blob = pdf.output('blob');
+  const totalPaginas = pdf.internal.getNumberOfPages();
+
+for (let p = 1; p <= totalPaginas; p++) {
+  pdf.setPage(p);
+  pdf.setFontSize(8);
+  pdf.setTextColor(100, 100, 100);
+  pdf.text(
+    'VENDE+ | ' + window.location.origin,
+    15,
+    altura - 15
+  );
+  pdf.text(
+    'EF CREATIONS | 88 99662-3259',
+    15,
+    altura - 9
+  );
+}
   const arquivo = new File(
     [blob], nome + '.pdf', { type: 'application/pdf' }
   );
@@ -3674,7 +3698,9 @@ function exportarPainel(button, formato) {
       navigator.canShare({ files: [arquivo] })) {
     navigator.share({
       title: titulo,
-      text: 'Relatório VENDE+',
+    text: 'Relatório VENDE+\n' +
+  window.location.origin +
+  '\nEF CREATIONS | 88 99662-3259',
       files: [arquivo]
     }).catch(erro => {
       if (erro.name !== 'AbortError') {
@@ -3684,8 +3710,13 @@ function exportarPainel(button, formato) {
   } else {
     baixarArquivo(blob, nome + '.pdf');
     window.open(
-      'https://wa.me/?text=' +
-      encodeURIComponent('Segue o relatório ' + titulo + ' do VENDE+. Anexe o PDF baixado.'),
+     encodeURIComponent(
+  'Segue o relatório ' + titulo +
+  ' do VENDE+.\n' +
+  window.location.origin +
+  '\nEF CREATIONS | 88 99662-3259\n' +
+  'Anexe o PDF baixado.'
+),
       '_blank'
     );
   }
