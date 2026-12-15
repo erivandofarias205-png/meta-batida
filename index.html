@@ -986,7 +986,7 @@ function save() {
   localStorage.setItem('vendeMaisData', JSON.stringify(db));
   render();
 
-  sincronizarDadosNuvem(db);
+ return sincronizarDadosNuvem(db);
 }
 
 async function carregarDadosNuvem() {
