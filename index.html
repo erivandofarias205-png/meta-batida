@@ -453,7 +453,12 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div style="margin-top:12px">
     <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
       <span>META SEMANAL</span>
-      <strong id="weeklyGoalValue">R$ 0,00</strong>
+      <strong id="weeklyGoalValue">
+  R$ 0,00
+  <small id="weeklyGoalDetails" style="display:block;font-size:10px;font-weight:500;color:#c5d3df;margin-top:4px">
+    Realizado R$ 0,00 · Falta R$ 0,00
+  </small>
+</strong>
     </div>
     <div class="progress"><i id="weeklyGoalBar"></i></div>
   </div>
@@ -461,7 +466,12 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
       <span>META DIÁRIA GERAL</span>
-      <strong id="dailyGeneralGoalValue">R$ 0,00</strong>
+      <strong id="dailyGeneralGoalValue">
+  R$ 0,00
+  <small id="dailyGeneralGoalDetails" style="display:block;font-size:10px;font-weight:500;color:#c5d3df;margin-top:4px">
+    Realizado R$ 0,00 · Falta R$ 0,00
+  </small>
+</strong>
     </div>
     <div class="progress"><i id="dailyGeneralGoalBar"></i></div>
   </div>
@@ -469,7 +479,12 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <div style="margin-top:14px">
     <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
       <span>META DIÁRIA DOS CLIENTES PROGRAMADOS</span>
-      <strong id="dailyClientsGoalValue">R$ 0,00</strong>
+      <strong id="dailyClientsGoalValue">
+  R$ 0,00
+  <small id="dailyClientsGoalDetails" style="display:block;font-size:10px;font-weight:500;color:#c5d3df;margin-top:4px">
+    Realizado R$ 0,00 · Falta R$ 0,00
+  </small>
+</strong>
     </div>
     <div class="progress"><i id="dailyClientsGoalBar"></i></div>
   </div>
@@ -1370,7 +1385,7 @@ function renderHeader(){
     if(dia >= 1 && dia <= 5) diasUteisMes++;
   }
 
-  const metaDiariaGeral = diasUteisMes ? goal / diasUteisMes : 0;
+  const metaDiariaGeral = goal / 20;
 
   // Início e fim da semana atual
   const inicioSemana = new Date(dataHoje);
@@ -1391,7 +1406,7 @@ function renderHeader(){
     }
   }
 
-  const metaSemanal = metaDiariaGeral * diasUteisSemana;
+  const metaSemanal = goal / 4;
 
   // Vendas realizadas nesta semana
   const inicioSemanaKey = dataChave(inicioSemana);
@@ -1416,10 +1431,8 @@ function renderHeader(){
 
   // Meta diária proporcional dos clientes programados
   const metaClientesHoje = clientesHoje.reduce((total, c) => {
-    const metaMensal = goalForMonth(c, chaveMes);
-    const visitasMes = Math.max(1, Number(c.visitsPerMonth) || 1);
-    return total + metaMensal / visitasMes;
-  }, 0);
+  return total + goalForMonth(c, chaveMes) / 20;
+}, 0);
 
   // Vendas de hoje dos clientes programados
   const vendidoClientesHoje = clientesHoje.reduce((total, c) =>
@@ -1448,6 +1461,13 @@ function renderHeader(){
     if(!valor || !barra) return;
 
     valor.textContent = money(meta);
+    const detalhe = $(valorId + 'Details');
+
+if (detalhe) {
+  detalhe.textContent =
+    'Realizado ' + money(realizado) +
+    ' · Falta ' + money(Math.max(0, meta - realizado));
+}
     barra.style.width = (meta > 0
       ? Math.min(100, realizado / meta * 100)
       : 0) + '%';
