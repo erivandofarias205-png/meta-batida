@@ -93,6 +93,44 @@ nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}n
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}.section-head h2{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}.switch{display:flex;gap:6px}.switch button{padding:8px 11px;font-size:12px}
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.date-label{font-size:13px;font-weight:800}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;background:var(--navy);color:white}#bulkMode{background:var(--red);color:#fff;border-color:var(--red)}.btn.gold{background:var(--gold);color:#241b08}.btn.light{background:#eef2f6;color:#27364a}.btn.small{padding:8px 10px;font-size:12px}
 .period-goals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+  /* VISUAL DA ABA METAS */
+
+/* Cartões de metas por período */
+#periodGoalCards .period-card:nth-child(odd) {
+  background: #f1f2f4;
+  border-color: #d1d5db;
+}
+
+#periodGoalCards .period-card:nth-child(even) {
+  background: #dfe2e6;
+  border-color: #cbd0d6;
+}
+
+/* Resumo: meta geral, distribuída e falta distribuir */
+#goalAllocationSummary .stat {
+  background: #edf0f3;
+  border-color: #d1d5db;
+}
+
+/* Clientes com metas individuais */
+#goalClients {
+  display: grid;
+  gap: 10px;
+}
+
+#goalClients .client {
+  border: 1px solid #cbd0d6;
+  border-radius: 12px;
+  padding: 14px;
+}
+
+#goalClients .client:nth-child(odd):not(.meta-atingida) {
+  background: #f1f2f4;
+}
+
+#goalClients .client:nth-child(even):not(.meta-atingida) {
+  background: #dfe2e6;
+}
 .period-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;min-width:0}
 .period-card .period-name{font-size:12px;font-weight:850;color:#536174}
 .period-card .period-target{font-size:18px;font-weight:900;margin:5px 0}
@@ -103,7 +141,25 @@ nav{display:flex;gap:8px;overflow:auto;padding:15px 0 4px;scrollbar-width:none}n
 @media(max-width:420px){.period-goals{grid-template-columns:1fr 1fr}.period-card{padding:10px}.period-card .period-target{font-size:16px}}
 
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px}
-.client-list{display:grid;gap:10px}.client{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}
+.client-list{display:grid;gap:0}
+
+#weekdaySchedule .client,
+#citySchedule .client{
+  border-radius:0;
+  border:1px solid #d1d5db;
+  padding:14px;
+}
+
+#weekdaySchedule .client:nth-child(odd),
+#citySchedule .client:nth-child(odd){
+  background:#f1f2f4;
+}
+
+#weekdaySchedule .client:nth-child(even),
+#citySchedule .client:nth-child(even){
+  background:#dfe2e6;
+}
+  .client h3{font-size:15px;margin:0 0 4px}.meta{font-size:12px;color:var(--muted)}.client-right{text-align:right;min-width:125px}.client-right strong{display:block;font-size:14px}.client-progress{height:6px;background:#edf0f4;border-radius:99px;margin:7px 0;overflow:hidden}
 .client-progress i{
   display:block;
   height:100%;
@@ -160,6 +216,25 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 }
 
 @media(max-width:720px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.wrap{padding:14px}.client{grid-template-columns:1fr}.client-right{text-align:left}.actions{justify-content:flex-start}.top{align-items:flex-start}.goal-number{font-size:27px}}
+/* TABELA DA CARTEIRA DE CLIENTES */
+#clientList {
+  display: grid;
+  gap: 12px;
+}
+
+#clientList .client {
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #cbd0d6;
+}
+
+#clientList .client:nth-child(odd):not(.meta-atingida) {
+  background: #f1f2f4;
+}
+
+#clientList .client:nth-child(even):not(.meta-atingida) {
+  background: #dfe2e6;
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -361,8 +436,48 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   Defina sua meta
 </div>
     <div class="muted-light"><span id="soldValue">R$ 0,00</span> vendidos · <span id="percentValue">0%</span> alcançado</div><div class="progress"><i id="goalBar"></i></div><div class="hero-stats"><span>Falta <b id="remainingValue">R$ 500.000,00</b></span><span>Por dia <b id="dailyValue">—</b></span></div></div>
-  <div class="hero-card mini-stat"><span>VISITAS REALIZADAS NO MÊS</span><strong id="visitsTotal">0</strong><span><b id="visitsPlanned">0</b> planejadas</span><span>CLIENTES CADASTRADOS</span><strong id="clientsTotal">0</strong></div>
- </div>
+<div class="hero-card mini-stat">
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+    <div>
+      <span>CLIENTES CADASTRADOS</span>
+      <strong id="clientsTotal">0</strong>
+    </div>
+
+    <div>
+      <span>CLIENTES POSITIVADOS</span>
+      <strong id="clientsPositive">0</strong>
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META SEMANAL</span>
+      <strong id="weeklyGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="weeklyGoalBar"></i></div>
+  </div>
+
+  <div style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META DIÁRIA GERAL</span>
+      <strong id="dailyGeneralGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="dailyGeneralGoalBar"></i></div>
+  </div>
+
+  <div style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px">
+      <span>META DIÁRIA DOS CLIENTES PROGRAMADOS</span>
+      <strong id="dailyClientsGoalValue">R$ 0,00</strong>
+    </div>
+    <div class="progress"><i id="dailyClientsGoalBar"></i></div>
+  </div>
+
+  <span id="visitsTotal" style="display:none">0</span>
+  <span id="visitsPlanned" style="display:none">0</span>
+
+</div>
 </header>
 <main class="wrap">
  <nav>
@@ -425,10 +540,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </div>
 
 
-  <div class="switch" id="scheduleViewModes">
-    <button class="active" data-view="weekday">Dia da semana</button>
-    <button data-view="city">Por cidade</button>
-  </div>
+<div class="switch" id="scheduleViewModes" style="display:flex;flex-wrap:wrap;gap:8px">
+  <button class="active" data-view="weekday">SEMANA</button>
+  <button data-view="day-1">SEGUNDA</button>
+  <button data-view="day-2">TERÇA</button>
+  <button data-view="day-3">QUARTA</button>
+  <button data-view="day-4">QUINTA</button>
+  <button data-view="day-5">SEXTA</button>
+  <button data-view="city">POR CIDADE</button>
+</div>
 </div>
 
 <div id="weekdaySchedule" class="client-list"></div>
@@ -786,7 +906,36 @@ if (botaoAtivarPush) {
     }
   };
 }
+async function verificarStatusPush() {
+  try {
+    if (!('serviceWorker' in navigator) ||
+        !('PushManager' in window) ||
+        !('Notification' in window)) {
+      statusPush.textContent = 'Notificações não disponíveis neste navegador.';
+      return;
+    }
 
+    const registro = await navigator.serviceWorker.ready;
+    const assinatura = await registro.pushManager.getSubscription();
+
+    if (assinatura && Notification.permission === 'granted') {
+      statusPush.textContent =
+        'Notificações ativadas neste aparelho.';
+
+      botaoAtivarPush.textContent =
+        '✓ NOTIFICAÇÕES ATIVADAS';
+    } else {
+      statusPush.textContent =
+        'Ative para receber avisos de metas neste aparelho.';
+
+      botaoAtivarPush.textContent =
+        '🔔 ATIVAR NOTIFICAÇÕES';
+    }
+  } catch (erro) {
+    console.error('Erro ao verificar notificações:', erro);
+  }
+}
+  
 if (botaoDesativarPush) {
   botaoDesativarPush.onclick = async () => {
     botaoDesativarPush.disabled = true;
@@ -1156,11 +1305,154 @@ function scheduleClientVisits(c, quantidade = c.visitsPerMonth || 1) {
   save();
 };
 function renderHeader(){
- const sold=totalSold(),goal=Number(db.goal)||0,pct=goal?sold/goal*100:0,remaining=Math.max(0,goal-sold);
- $('monthLabel').textContent=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).toUpperCase();
- $('goalValue').textContent=money(goal);$('soldValue').textContent=money(sold);$('percentValue').textContent=pct.toFixed(0)+'%';$('goalBar').style.width=Math.min(100,pct)+'%';$('remainingValue').textContent=money(remaining);
- const days=Math.max(1,Math.ceil((new Date(new Date().getFullYear(),new Date().getMonth()+1,0)-new Date())/86400000)+1);
- $('dailyValue').textContent=money(remaining/days);$('visitsTotal').textContent=allVisits().filter(v=>v.done).length;$('visitsPlanned').textContent=allVisits().length;$('clientsTotal').textContent=db.clients.length;
+  const hoje = today();
+  const dataHoje = new Date(hoje + 'T12:00:00');
+  const ano = dataHoje.getFullYear();
+  const mes = dataHoje.getMonth();
+  const chaveMes = monthKey();
+
+  const sold = totalSold();
+  const goal = Number(db.goal) || 0;
+  const pct = goal ? sold / goal * 100 : 0;
+  const remaining = Math.max(0, goal - sold);
+
+  $('monthLabel').textContent = dataHoje
+    .toLocaleDateString('pt-BR', {month:'long', year:'numeric'})
+    .toUpperCase();
+
+  $('goalValue').textContent = money(goal);
+  $('soldValue').textContent = money(sold);
+  $('percentValue').textContent = pct.toFixed(0) + '%';
+  $('goalBar').style.width = Math.min(100, pct) + '%';
+  $('remainingValue').textContent = money(remaining);
+
+  // Meta diária geral: meta mensal dividida pelos dias úteis do mês
+  let diasUteisMes = 0;
+
+  for(let d = 1; d <= new Date(ano, mes + 1, 0).getDate(); d++){
+    const dia = new Date(ano, mes, d, 12).getDay();
+    if(dia >= 1 && dia <= 5) diasUteisMes++;
+  }
+
+  const metaDiariaGeral = diasUteisMes ? goal / diasUteisMes : 0;
+
+  // Início e fim da semana atual
+  const inicioSemana = new Date(dataHoje);
+  inicioSemana.setDate(dataHoje.getDate() - (dataHoje.getDay() || 7) + 1);
+
+  const fimSemana = new Date(inicioSemana);
+  fimSemana.setDate(inicioSemana.getDate() + 4);
+
+  const dataChave = d =>
+    `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+  // Quantidade de dias úteis da semana dentro do mês atual
+  let diasUteisSemana = 0;
+
+  for(let d = new Date(inicioSemana); d <= fimSemana; d.setDate(d.getDate()+1)){
+    if(d.getMonth() === mes && d.getDay() >= 1 && d.getDay() <= 5){
+      diasUteisSemana++;
+    }
+  }
+
+  const metaSemanal = metaDiariaGeral * diasUteisSemana;
+
+  // Vendas realizadas nesta semana
+  const inicioSemanaKey = dataChave(inicioSemana);
+  const fimSemanaKey = dataChave(fimSemana);
+
+  const vendidoSemana = db.clients.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date >= inicioSemanaKey && v.date <= fimSemanaKey)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Clientes ativos com visita programada para hoje, sem duplicar cliente
+  const idsClientesHoje = [...new Set(
+    db.visits
+      .filter(v => v.date === hoje)
+      .map(v => v.clientId)
+  )];
+
+  const clientesHoje = idsClientesHoje
+    .map(id => db.clients.find(c => c.id === id))
+    .filter(c => c && c.status === 'active');
+
+  // Meta diária proporcional dos clientes programados
+  const metaClientesHoje = clientesHoje.reduce((total, c) => {
+    const metaMensal = goalForMonth(c, chaveMes);
+    const visitasMes = Math.max(1, Number(c.visitsPerMonth) || 1);
+    return total + metaMensal / visitasMes;
+  }, 0);
+
+  // Vendas de hoje dos clientes programados
+  const vendidoClientesHoje = clientesHoje.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date === hoje)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Vendas realizadas hoje, considerando todos os clientes
+  const vendidoHoje = db.clients.reduce((total, c) =>
+    total + c.sales
+      .filter(v => v.date === hoje)
+      .reduce((s, v) => s + Number(v.amount || 0), 0)
+  , 0);
+
+  // Clientes positivados: cada cliente conta uma única vez no mês
+  const positivados = db.clients.filter(c =>
+    c.sales.some(v => (v.date || '').slice(0, 7) === chaveMes &&
+      Number(v.amount || 0) > 0)
+  ).length;
+
+  const atualizarIndicador = (valorId, barraId, meta, realizado) => {
+    const valor = $(valorId);
+    const barra = $(barraId);
+
+    if(!valor || !barra) return;
+
+    valor.textContent = money(meta);
+    barra.style.width = (meta > 0
+      ? Math.min(100, realizado / meta * 100)
+      : 0) + '%';
+
+    barra.style.background = '#159765';
+  };
+
+  atualizarIndicador(
+    'weeklyGoalValue',
+    'weeklyGoalBar',
+    metaSemanal,
+    vendidoSemana
+  );
+
+  atualizarIndicador(
+    'dailyGeneralGoalValue',
+    'dailyGeneralGoalBar',
+    metaDiariaGeral,
+    vendidoHoje
+  );
+
+  atualizarIndicador(
+    'dailyClientsGoalValue',
+    'dailyClientsGoalBar',
+    metaClientesHoje,
+    vendidoClientesHoje
+  );
+
+  $('clientsTotal').textContent = db.clients.length;
+  $('clientsPositive').textContent = positivados;
+
+  const days = Math.max(
+    1,
+    Math.ceil(
+      (new Date(ano, mes + 1, 0) - dataHoje) / 86400000
+    ) + 1
+  );
+
+  $('dailyValue').textContent = money(remaining / days);
+  $('visitsTotal').textContent = allVisits().filter(v => v.done).length;
+  $('visitsPlanned').textContent = allVisits().length;
 }
 
 function clientCard(c,visit=null,somenteVisualizacao=false){
@@ -1395,29 +1687,33 @@ function programacaoCard(c) {
   `;
 }
 
-let activeScheduleView = 'weekday';
+let activeScheduleView = (() => {
+  const diaAtual = new Date().getDay();
+
+  if (diaAtual >= 1 && diaAtual <= 5) {
+    return `day-${diaAtual}`;
+  }
+
+  return 'weekday';
+})();
 
 function renderVisits() {
- 
-const filtroCidade = $('scheduleCityFilter').value;
-const buscaCliente = $('buscarClienteProgramacao').value
-  .trim()
-  .toLowerCase();
-
+  const filtroCidade = $('scheduleCityFilter').value;
+  const buscaCliente = $('buscarClienteProgramacao').value
+    .trim()
+    .toLowerCase();
 
   const clientes = db.clients
     .filter(c =>
       c.status === 'active' &&
       Number(c.weekday) >= 1 &&
       Number(c.weekday) <= 5 &&
-      
-(!filtroCidade || c.city === filtroCidade) &&
-(!buscaCliente ||
-  (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
-  c.name.toLowerCase().includes(buscaCliente))
-
+      (!filtroCidade || c.city === filtroCidade) &&
+      (!buscaCliente ||
+        (c.fantasyName || c.name).toLowerCase().includes(buscaCliente) ||
+        c.name.toLowerCase().includes(buscaCliente))
     )
-    .sort((a,b) =>
+    .sort((a, b) =>
       (a.fantasyName || a.name).localeCompare(
         b.fantasyName || b.name,
         'pt-BR'
@@ -1432,7 +1728,11 @@ const buscaCliente = $('buscarClienteProgramacao').value
     [5, 'SEXTA-FEIRA']
   ];
 
-  $('weekdaySchedule').innerHTML = dias.map(([numero, nome]) => {
+  const diasExibidos = activeScheduleView === 'weekday'
+    ? dias
+    : dias.filter(([numero]) => activeScheduleView === `day-${numero}`);
+
+  $('weekdaySchedule').innerHTML = diasExibidos.map(([numero, nome]) => {
     const lista = clientes.filter(c => Number(c.weekday) === numero);
 
     return `
@@ -1449,17 +1749,10 @@ const buscaCliente = $('buscarClienteProgramacao').value
   }).join('');
 
   const cidades = [...new Set(clientes.map(c => c.city).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b, 'pt-BR'));
+    .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   $('citySchedule').innerHTML = cidades.map(cidade => {
-    const lista = clientes
-      .filter(c => c.city === cidade)
-      .sort((a,b) =>
-        (a.fantasyName || a.name).localeCompare(
-          b.fantasyName || b.name,
-          'pt-BR'
-        )
-      );
+    const lista = clientes.filter(c => c.city === cidade);
 
     return `
       <div class="panel">
@@ -1473,7 +1766,7 @@ const buscaCliente = $('buscarClienteProgramacao').value
 
   $('weekdaySchedule').classList.toggle(
     'hidden',
-    activeScheduleView !== 'weekday'
+    activeScheduleView === 'city'
   );
 
   $('citySchedule').classList.toggle(
@@ -1489,6 +1782,7 @@ const buscaCliente = $('buscarClienteProgramacao').value
       );
     });
 }
+
 function renderCities(){
   $('registeredCities').innerHTML=db.cities.length
     ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
@@ -3010,9 +3304,11 @@ await updateClientGate();
   try {
     mostrarMensagemAuth('Carregando seus dados...');
 
-    await carregarDadosNuvem();
+await carregarDadosNuvem();
 
-    document.getElementById('vendeAuth').style.display = 'none';
+await verificarStatusPush();
+
+document.getElementById('vendeAuth').style.display = 'none';
   } catch (erro) {
     mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
   }
