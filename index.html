@@ -1406,7 +1406,7 @@ function renderHeader(){
     }
   }
 
-  const metaSemanal = goal / 4;
+  const metaDiariaGeral = goal / 20;
 
   // Vendas realizadas nesta semana
   const inicioSemanaKey = dataChave(inicioSemana);
@@ -1429,10 +1429,13 @@ function renderHeader(){
     .map(id => db.clients.find(c => c.id === id))
     .filter(c => c && c.status === 'active');
 
-  // Meta diária proporcional dos clientes programados
-  const metaClientesHoje = clientesHoje.reduce((total, c) => {
-  return total + goalForMonth(c, chaveMes) / 20;
+ 
+// Meta dos clientes programados:
+// soma das metas mensais dos clientes do dia dividida por 4 semanas.
+const metaClientesHoje = clientesHoje.reduce((total, c) => {
+  return total + goalForMonth(c, chaveMes) / 4;
 }, 0);
+
 
   // Vendas de hoje dos clientes programados
   const vendidoClientesHoje = clientesHoje.reduce((total, c) =>
