@@ -2943,8 +2943,6 @@ $('reportInsights').innerHTML = dadosCidades.length
   renderDetailedReport();
 }
 
-function exportMonthlyReport(){
-  
 function prepararFiltrosRelatorio() {
   const citySelect = $('reportFilterCity');
   const clientSelect = $('reportFilterClient');
@@ -3073,6 +3071,7 @@ function renderDetailedReport() {
     : '<div class="empty">Nenhuma venda encontrada nesse filtro.</div>';
 }
 
+  function exportMonthlyReport(){
   const key=$('reportMonth').value||monthKey();
 
   const clientes=db.clients.filter(c=>firstClientMonth(c)<=key);
