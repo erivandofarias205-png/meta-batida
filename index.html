@@ -370,6 +370,11 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   margin-top:12px;
   overflow-wrap:anywhere;
 }
+  /* CONTROLE DE ACESSO PUBLICO DO VENDE+ */
+body:not(.vende-autenticado) > header,
+body:not(.vende-autenticado) > main {
+  display: none !important;
+}
 </style>
 
 <div id="vendeAuth">
