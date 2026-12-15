@@ -3598,16 +3598,25 @@ function exportarPainel(button, formato) {
 
   const titulo = painel.querySelector('summary').innerText.trim();
 
-  const elementos = Array.from(painel.children)
-  .filter(el =>
-    !el.matches('summary, .report-export-actions')
-  );
+let texto = '';
 
-const texto = elementos
-  .map(el => el.innerText || el.textContent)
-  .map(x => x.trim())
-  .filter(Boolean)
-  .join('\n\n');
+if (titulo.includes('RESUMO')) {
+  texto = [
+    'PERÍODO: ' + document.getElementById('reportPeriodLabel')?.innerText,
+    'TOTAL VENDIDO: ' + document.getElementById('reportSold')?.innerText,
+    'VISITAS CONCLUÍDAS: ' + document.getElementById('reportVisits')?.innerText,
+    'CLIENTES: ' + document.getElementById('reportClients')?.innerText,
+    document.getElementById('reportGoalText')?.innerText,
+    document.getElementById('reportGoalPercent')?.innerText
+  ].filter(Boolean).join('\n');
+} else {
+  texto = Array.from(painel.children)
+    .filter(el => !el.matches('summary, .report-export-actions'))
+    .map(el => el.innerText || el.textContent)
+    .map(x => x.trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
 
   const nome = 'VENDE-Relatorio-' +
     titulo.normalize('NFD')
