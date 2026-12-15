@@ -1812,9 +1812,7 @@ function renderVisits() {
     .trim()
     .toLowerCase();
 
-  const clientes = db.clients
-
-  const clientes = db.clients
+    const clientes = db.clients
     .filter(c =>
       c.status === 'active' &&
       Number(c.weekday) >= 1 &&
