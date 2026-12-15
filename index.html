@@ -3598,14 +3598,14 @@ function exportarPainel(button, formato) {
 
   const titulo = painel.querySelector('summary').innerText.trim();
 
-  const conteudo = [...painel.querySelectorAll(
-    ':scope > div, :scope > p, :scope > article'
-  )]
-    .map(el => el.innerText.trim())
-    .filter(Boolean)
-    .join('\n\n');
-
-  const texto = conteudo || painel.innerText;
+  const texto = painel.innerText
+  .split('\n')
+  .map(x => x.trim())
+  .filter(x =>
+    x &&
+    !['EXCEL', 'PDF', 'WHATSAPP', '+', '−'].includes(x)
+  )
+  .join('\n');
 
   const nome = 'VENDE-Relatorio-' +
     titulo.normalize('NFD')
@@ -3667,7 +3667,6 @@ function exportarPainel(button, formato) {
     y += 6;
   });
 
-  const blob = pdf.output('blob');
   const totalPaginas = pdf.internal.getNumberOfPages();
 
 for (let p = 1; p <= totalPaginas; p++) {
@@ -3685,6 +3684,7 @@ for (let p = 1; p <= totalPaginas; p++) {
     altura - 9
   );
 }
+  const blob = pdf.output('blob');
   const arquivo = new File(
     [blob], nome + '.pdf', { type: 'application/pdf' }
   );
@@ -3710,15 +3710,16 @@ for (let p = 1; p <= totalPaginas; p++) {
   } else {
     baixarArquivo(blob, nome + '.pdf');
     window.open(
-     encodeURIComponent(
-  'Segue o relatório ' + titulo +
-  ' do VENDE+.\n' +
-  window.location.origin +
-  '\nEF CREATIONS | 88 99662-3259\n' +
-  'Anexe o PDF baixado.'
-),
-      '_blank'
-    );
+  'https://wa.me/?text=' +
+  encodeURIComponent(
+    'Segue o relatório ' + titulo +
+    ' do VENDE+.\n' +
+    window.location.origin +
+    '\nEF CREATIONS | 88 99662-3259\n' +
+    'Anexe o PDF baixado.'
+  ),
+  '_blank'
+);
   }
 }
 
