@@ -575,7 +575,15 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 </section>
     <section id="page-clients" class="hidden">
     <div class="section-head"><div><h2>Minha carteira de clientes</h2><div class="sub">Organize sua carteira por cidade e acompanhe cada oportunidade.</div></div><button class="btn gold" id="newClientBtn">+ Cliente</button></div>
-  <div class="toolbar"><input id="searchClient" placeholder="Buscar cliente ou cidade..." style="flex:1;min-width:180px;padding:10px;border:1px solid var(--line);border-radius:9px"><select id="cityFilter" style="padding:10px;border:1px solid var(--line);border-radius:9px"><option value="">Todas as cidades</option></select></div>
+  <div class="toolbar">
+  <input
+    id="searchClient"
+    type="search"
+    placeholder="🔎 Buscar cliente pelo nome..."
+    autocomplete="off"
+    style="width:100%;padding:12px;border:1px solid var(--line);border-radius:9px"
+  >
+</div>
   <div class="panel" id="cityManager"><h3>1. Cadastre suas cidades</h3><p class="sub">As cidades cadastradas aqui serão as únicas disponíveis na ficha dos clientes.</p><div class="form-grid"><div class="field"><label>Nome da cidade</label><input id="newCityName" placeholder="Ex.: Acaraú"></div><div class="field" style="align-self:end"><button class="btn" id="addCity">+ Cadastrar cidade</button></div></div><div id="registeredCities" class="switch" style="flex-wrap:wrap"></div></div><div class="client-list" id="clientList"></div>
   <div class="panel" id="clientForm"><h3>2. Cadastro de clientes</h3>
     <div class="field">
@@ -1892,12 +1900,31 @@ function renderVisits() {
 }
 
 function renderCities(){
-  $('registeredCities').innerHTML=db.cities.length
-    ?db.cities.slice().sort().map(c=>`<span class="badge">${esc(c)}</span>`).join('')
-    :'<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
+  $('registeredCities').innerHTML = db.cities.length
+  ? db.cities.slice().sort().map(c => `
+      <button
+        type="button"
+        class="btn small ${cidadeSelecionadaCarteira === c ? 'gold' : ''}"
+        data-cidade="${esc(c)}"
+        style="border-radius:20px"
+      >
+        ${esc(c)}
+      </button>
+    `).join('')
+  : '<span class="sub">Nenhuma cidade cadastrada ainda.</span>';
 
-  const selected=$('clientCity').value;
+$('registeredCities').onclick = event => {
+  const botao = event.target.closest('button[data-cidade]');
+  if (!botao) return;
 
+  cidadeSelecionadaCarteira =
+    cidadeSelecionadaCarteira === botao.dataset.cidade
+      ? ''
+      : botao.dataset.cidade;
+
+  renderClients();
+};
+  
   $('clientCity').innerHTML=
     '<option value="">Selecione a cidade</option>'+
     db.cities.slice().sort().map(c=>
@@ -2314,14 +2341,34 @@ async function vendeAbrirAcessoAdmin() {
   await vendeAbrirPainelAdmin();
 }
 
-function renderClients(){
- const q=$('searchClient').value.toLowerCase(),city=$('cityFilter').value;
- const cities=[...new Set(db.clients.map(c=>c.city).filter(Boolean))].sort();
- $('cityFilter').innerHTML='<option value="">Todas as cidades</option>'+cities.map(c=>`<option ${city===c?'selected':''}>${esc(c)}</option>`).join('');
- const list=db.clients.filter(c=>(!q||(c.name+' '+c.city).toLowerCase().includes(q))&&(!city||c.city===city));
- $('clientList').innerHTML=list.length?list.map(c=>clientCard(c)).join(''):'<div class="empty">Nenhum cliente encontrado. Cadastre as cidades e depois seus clientes.</div>';
- renderCities();updateClientGate();
+let cidadeSelecionadaCarteira = '';
+
+function renderClients() {
+  const q = $('searchClient').value.trim().toLowerCase();
+
+  const list = db.clients.filter(c => {
+    const nome = String(c.name || '').toLowerCase();
+    const fantasia = String(c.fantasyName || '').toLowerCase();
+
+    const correspondeBusca =
+      !q || nome.includes(q) || fantasia.includes(q);
+
+    const correspondeCidade =
+      !cidadeSelecionadaCarteira ||
+      c.city === cidadeSelecionadaCarteira;
+
+    return correspondeBusca && correspondeCidade;
+  });
+
+  $('clientList').innerHTML = list.length
+    ? list.map(c => clientCard(c)).join('')
+    : '<div class="empty">Nenhum cliente encontrado.</div>';
+
+  renderCities();
+  updateClientGate();
 }
+  $('searchClient').oninput = renderClients;
+  
 function salesBetween(start,end){
  return db.clients.reduce((sum,c)=>sum+c.sales.filter(x=>x.date>=start&&x.date<=end).reduce((a,x)=>a+Number(x.amount||0),0),0);
 }
