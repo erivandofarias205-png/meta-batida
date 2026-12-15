@@ -1925,6 +1925,8 @@ $('registeredCities').onclick = event => {
   renderClients();
 };
   
+  const selected = $('clientCity').value;
+  
   $('clientCity').innerHTML=
     '<option value="">Selecione a cidade</option>'+
     db.cities.slice().sort().map(c=>
