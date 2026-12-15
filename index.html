@@ -1040,7 +1040,8 @@ async function carregarDadosNuvem() {
 
 async function sincronizarDadosNuvem(dadosParaSalvar = db) {
   const copiaDados = JSON.parse(JSON.stringify(dadosParaSalvar));
-
+sincronizacoesPendentesVende++;
+  
   filaSincronizacaoVende = filaSincronizacaoVende
     .catch(() => false)
     .then(async () => {
@@ -1090,7 +1091,12 @@ async function sincronizarDadosNuvem(dadosParaSalvar = db) {
 
       return false;
     });
-
+filaSincronizacaoVende = filaSincronizacaoVende.finally(() => {
+  sincronizacoesPendentesVende = Math.max(
+    0,
+    sincronizacoesPendentesVende - 1
+  );
+});
   return filaSincronizacaoVende;
 }
 
@@ -1116,19 +1122,29 @@ async function ativarSincronizacaoTempoReal() {
         table: 'vende_mais_dados',
         filter: 'user_id=eq.' + userData.user.id
       },
-      (payload) => {
-        if (!payload.new || !payload.new.dados) return;
+(payload) => {
+  if (!payload.new || !payload.new.dados) return;
 
-        db = payload.new.dados;
+  // Não substituir dados enquanto houver gravações pendentes.
+  if (sincronizacoesPendentesVende > 0) return;
 
-        db.clients = Array.isArray(db.clients) ? db.clients : [];
-        db.visits = Array.isArray(db.visits) ? db.visits : [];
-        db.cities = Array.isArray(db.cities) ? db.cities : [];
+  const versaoRecebida = Number(payload.new.versao) || 1;
 
-        localStorage.setItem('vendeMaisData', JSON.stringify(db));
+  // Ignorar versões antigas ou repetidas.
+  if (versaoRecebida <= versaoDadosVende) return;
 
-        render();
-      }
+  versaoDadosVende = versaoRecebida;
+  db = payload.new.dados;
+
+  db.clients = Array.isArray(db.clients) ? db.clients : [];
+  db.visits = Array.isArray(db.visits) ? db.visits : [];
+  db.cities = Array.isArray(db.cities) ? db.cities : [];
+
+  localStorage.setItem('vendeMaisData', JSON.stringify(db));
+  render();
+
+  console.log('VENDE+: dados atualizados pela versão', versaoRecebida);
+}
     )
     .subscribe();
 }
