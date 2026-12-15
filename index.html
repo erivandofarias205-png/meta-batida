@@ -370,9 +370,28 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   margin-top:12px;
   overflow-wrap:anywhere;
 }
-  /* CONTROLE DE ACESSO PUBLICO DO VENDE+ */
-body:not(.vende-autenticado) > header,
-body:not(.vende-autenticado) > main {
+  /* MODO VISITANTE - VENDE+ */
+#vendeAuth {
+  display: none;
+}
+
+body:not(.vende-autenticado) main input,
+body:not(.vende-autenticado) main select,
+body:not(.vende-autenticado) main textarea,
+body:not(.vende-autenticado) main button:not([data-page]) {
+  pointer-events: none !important;
+  opacity: .55 !important;
+}
+
+body:not(.vende-autenticado) .modal-back {
+  display: none !important;
+}
+
+body:not(.vende-autenticado) #btnSair {
+  display: none !important;
+}
+
+body.vende-autenticado #btnAbrirAuth {
   display: none !important;
 }
 </style>
@@ -446,6 +465,14 @@ body:not(.vende-autenticado) > main {
 </div>
 
 <div style="display:flex;justify-content:flex-end;margin-top:12px">
+ <button
+  id="btnAbrirAuth"
+  type="button"
+  onclick="document.getElementById('vendeAuth').style.display='flex'"
+  style="background:#e7b84b;color:#101b2a;border:0;border-radius:9px;padding:9px 16px;font-weight:800;cursor:pointer">
+  ENTRAR / CADASTRAR
+</button>
+  
   <button
     id="btnSair"
     type="button"
@@ -1033,7 +1060,14 @@ const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:0}}catch(e){return {clients:[],visits:[],goal:0}}};
-let db=read(), saleTarget=null;db.cities=Array.isArray(db.cities)?db.cities:[];db.clients.forEach(c=>{if(c.city&&!db.cities.some(x=>x.toLowerCase()===c.city.toLowerCase()))db.cities.push(c.city)});db.clients.forEach(c=>{if(!c.monthGoals)c.monthGoals={};if(!Array.isArray(c.sales))c.sales=[];});
+let db={
+  clients:[],
+  visits:[],
+  cities:[],
+  goal:0,
+  notifications:[]
+};
+let saleTarget=null;
 
   
 let versaoDadosVende = 1;
@@ -3312,6 +3346,11 @@ function mostrarMensagemAuth(texto) {
   authMsg.textContent = texto;
 }
 
+function liberarAcessoVende() {
+  document.body.classList.add('vende-autenticado');
+  document.getElementById('vendeAuth').style.display = 'none';
+}
+
 document.getElementById('btnSair').onclick = async () => {
   const confirmar = confirm('Deseja realmente sair do VENDE+?');
 
@@ -3324,8 +3363,16 @@ document.getElementById('btnSair').onclick = async () => {
     return;
   }
 
-  document.getElementById('vendeAuth').style.display = 'flex';
-  mostrarMensagemAuth('Você saiu da sua conta. Entre novamente quando quiser.');
+  document.body.classList.remove('vende-autenticado');
+db = {
+  clients:[],
+  visits:[],
+  cities:[],
+  goal:0,
+  notifications:[]
+};
+render();
+document.getElementById('vendeAuth').style.display = 'none';
 };
 
 document.getElementById('authCadastrar').onclick = async () => {
@@ -3354,8 +3401,15 @@ document.getElementById('authCadastrar').onclick = async () => {
   }
 
   if (data.session) {
-    document.getElementById('vendeAuth').style.display = 'none';
-  } else {
+  try {
+    await carregarDadosNuvem();
+    await ativarSincronizacaoTempoReal();
+    await updateClientGate();
+    liberarAcessoVende();
+  } catch (erro) {
+    mostrarMensagemAuth('Erro ao carregar seus dados: ' + erro.message);
+  }
+} else {
     mostrarMensagemAuth('Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.');
   }
 };
@@ -3453,7 +3507,7 @@ document.getElementById('authEntrar').onclick = async () => {
 await ativarSincronizacaoTempoReal();
 await updateClientGate();
 
-    document.getElementById('vendeAuth').style.display = 'none';
+   liberarAcessoVende();
   } catch (erro) {
     mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
   }
@@ -3474,8 +3528,11 @@ await updateClientGate();
 await carregarDadosNuvem();
 
 await verificarStatusPush();
+await ativarSincronizacaoTempoReal();
+await updateClientGate();
 
-document.getElementById('vendeAuth').style.display = 'none';
+liberarAcessoVende();
+    
   } catch (erro) {
     mostrarMensagemAuth('Erro ao carregar dados: ' + erro.message);
   }
