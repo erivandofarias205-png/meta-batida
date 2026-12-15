@@ -347,6 +347,39 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
     font-size: 11px;
   }
 }
+  .report-collapse {
+  padding: 16px;
+  overflow: hidden;
+}
+
+.report-collapse > summary {
+  cursor: pointer;
+  list-style: none;
+  margin: -16px -16px 0;
+  padding: 15px 42px 15px 16px;
+  position: relative;
+}
+
+.report-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.report-collapse > summary::after {
+  content: "+";
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 23px;
+}
+
+.report-collapse[open] > summary::after {
+  content: "−";
+}
+
+.report-collapse[open] > summary {
+  margin-bottom: 15px;
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -793,12 +826,14 @@ body.vende-autenticado #btnAbrirAuth {
     </div>
   </div>
 
-  <div class="panel">
- <h3 class="report-heading resumo">RESUMO DAS VENDAS</h3>
+  <details class="panel report-collapse" open>
+  <summary class="report-heading resumo">
+    RESUMO DAS VENDAS
+  </summary>
     <div class="field">
       <label>Escolha o mês</label>
       <select id="reportMonth"></select>
-    </div>
+</div>
     <div id="reportPeriodLabel" class="sub"></div>
 
     <div class="cards">
@@ -819,7 +854,7 @@ body.vende-autenticado #btnAbrirAuth {
     <p id="reportGoalText" class="sub"></p>
     <div class="progress"><i id="reportGoalBar"></i></div>
     <p id="reportGoalPercent" class="sub"></p>
-  </div>
+ </details>
 
  <div class="panel">
   <h3 class="report-heading comparativo">COMPARATIVO DE VENDAS</h3>
