@@ -380,6 +380,43 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 .report-collapse[open] > summary {
   margin-bottom: 15px;
 }
+  .report-collapse {
+  padding: 0;
+  overflow: hidden;
+}
+
+.report-collapse > summary {
+  cursor: pointer;
+  padding: 17px;
+  font-weight: 800;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.report-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.report-collapse > summary::after {
+  content: "+";
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.report-collapse[open] > summary::after {
+  content: "−";
+}
+
+.report-collapse > :not(summary) {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.report-collapse > :last-child {
+  margin-bottom: 16px;
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -856,8 +893,8 @@ body.vende-autenticado #btnAbrirAuth {
     <p id="reportGoalPercent" class="sub"></p>
  </details>
 
- <div class="panel">
-  <h3 class="report-heading comparativo">COMPARATIVO DE VENDAS</h3>
+<details class="panel report-collapse">
+  <summary class="report-heading comparativo">COMPARATIVO DE VENDAS</summary>
 
   <div class="sub">
     Analise seus resultados gerais, por cidade ou por cliente.
@@ -892,22 +929,22 @@ body.vende-autenticado #btnAbrirAuth {
     </div>
   </div>
 
-  <div id="comparisonResults"></div>
-</div>
+    <div id="comparisonResults"></div>
+</details>
 
-  <div class="panel">
-    <<h3 class="report-heading cidades">DESEMPENHO POR CIDADE</h3>
+    <details class="panel report-collapse">
+    <summary class="report-heading cidades">DESEMPENHO POR CIDADE</summary>
     <div id="reportCityTabs" class="switch"></div>
-    <div id="cityReport" class="client-list"></div>
-  </div>
+      <div id="cityReport" class="client-list"></div>
+  </details>
 
-  <div class="panel">
-<h3 class="report-heading resultados">ANÁLISE DOS RESULTADOS</h3>
-    <div id="reportInsights"></div>
-  </div>
+ <details class="panel report-collapse">
+<summary class="report-heading resultados">ANÁLISE DOS RESULTADOS</summary>
+      <div id="reportInsights"></div>
+  </details>
 
-<div class="panel">
-  <h3 class="report-heading detalhado">ANÁLISE DETALHADA DE VENDAS</h3>
+<details class="panel report-collapse">
+  <summary class="report-heading detalhado">ANÁLISE DETALHADA DE VENDAS</summary>
   <div class="sub">Consulte resultados por cliente, cidade e período.</div>
 
   <div class="form-grid" style="margin-top:12px">
@@ -959,11 +996,11 @@ body.vende-autenticado #btnAbrirAuth {
     </div>
   </div>
 
-  <div id="reportDetailedResults" class="client-list"
+   <div id="reportDetailedResults" class="client-list"
        style="margin-top:12px"></div>
-</div>
-<div class="panel">
-  <h3 class="report-heading maiores">MAIORES E MENORES VENDAS</h3>
+</details>
+<details class="panel report-collapse">
+  <summary class="report-heading maiores">MAIORES E MENORES VENDAS</summary>
 
   <div class="sub">
     Identifique os clientes que mais compram, os que reduziram
@@ -1002,12 +1039,12 @@ body.vende-autenticado #btnAbrirAuth {
 
   <div id="rankingResults" class="client-list"
        style="margin-top:12px"></div>
-</div>
-  <div class="panel">
-    <h3>Exportar relatório</h3>
+</details>
+<details class="panel report-collapse">
+  <summary class="report-heading">EXPORTAR RELATÓRIO</summary>
     <div class="sub">Vamos disponibilizar a exportação dos resultados para Excel.</div>
     <button class="btn gold" id="exportReport">Exportar relatório</button>
-  </div>
+ </details>
 
 </section>
 
