@@ -1454,26 +1454,35 @@ function renderHeader(){
       Number(v.amount || 0) > 0)
   ).length;
 
-  const atualizarIndicador = (valorId, barraId, meta, realizado) => {
-    const valor = $(valorId);
-    const barra = $(barraId);
+  
+const atualizarIndicador = (valorId, barraId, meta, realizado) => {
+  const valor = $(valorId);
+  const barra = $(barraId);
+  const detalhe = $(valorId + 'Details');
 
-    if(!valor || !barra) return;
+  if (!valor || !barra) return;
 
-    valor.textContent = money(meta);
-    const detalhe = $(valorId + 'Details');
+  // Atualiza somente o texto principal, sem apagar o detalhe.
+  const textoPrincipal = [...valor.childNodes].find(
+    node => node.nodeType === Node.TEXT_NODE
+  );
 
-if (detalhe) {
-  detalhe.textContent =
-    'Realizado ' + money(realizado) +
-    ' · Falta ' + money(Math.max(0, meta - realizado));
-}
-    barra.style.width = (meta > 0
-      ? Math.min(100, realizado / meta * 100)
-      : 0) + '%';
+  if (textoPrincipal) {
+    textoPrincipal.textContent = money(meta);
+  }
 
-    barra.style.background = '#159765';
-  };
+  if (detalhe) {
+    detalhe.textContent =
+      'Realizado ' + money(realizado) +
+      ' · Falta ' + money(Math.max(0, meta - realizado));
+  }
+
+  barra.style.width = (meta > 0
+    ? Math.min(100, realizado / meta * 100)
+    : 0) + '%';
+
+  barra.style.background = '#159765';
+};
 
   atualizarIndicador(
     'weeklyGoalValue',
