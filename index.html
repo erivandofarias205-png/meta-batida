@@ -352,11 +352,29 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   overflow: hidden;
 }
 
+.report-collapse {
+  padding: 0;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
 .report-collapse > summary {
   cursor: pointer;
   list-style: none;
-  margin: -16px -16px 0;
-  padding: 15px 42px 15px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 54px;
+  padding: 15px 48px 15px 22px;
+  margin: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 800;
+  letter-spacing: .2px;
+  text-align: left;
   position: relative;
 }
 
@@ -367,42 +385,16 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 .report-collapse > summary::after {
   content: "+";
   position: absolute;
-  right: 17px;
+  right: 19px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 23px;
-}
-
-.report-collapse[open] > summary::after {
-  content: "−";
+  font-weight: 700;
 }
 
 .report-collapse[open] > summary {
-  margin-bottom: 15px;
-}
-  .report-collapse {
-  padding: 0;
-  overflow: hidden;
-}
-
-.report-collapse > summary {
-  cursor: pointer;
-  padding: 17px;
-  font-weight: 800;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.report-collapse > summary::-webkit-details-marker {
-  display: none;
-}
-
-.report-collapse > summary::after {
-  content: "+";
-  font-size: 23px;
-  font-weight: 800;
+  border-radius: 14px 14px 0 0;
+  margin-bottom: 16px;
 }
 
 .report-collapse[open] > summary::after {
@@ -416,6 +408,10 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
 
 .report-collapse > :last-child {
   margin-bottom: 16px;
+}
+
+.report-collapse > summary.report-heading {
+  margin-top: 0;
 }
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
