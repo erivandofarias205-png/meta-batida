@@ -424,6 +424,31 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   font-weight: 800;
   cursor: pointer;
 }
+  .report-export-actions {
+  display: flex;
+  gap: 8px;
+  margin: 12px 16px 16px;
+}
+
+.report-export-actions button {
+  flex: 1;
+  padding: 11px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: #263f59;
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.report-export-actions button:last-child {
+  background: #168b55;
+}
+
+.report-export-actions button:hover {
+  filter: brightness(1.15);
+}
 </style>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
@@ -875,7 +900,11 @@ body.vende-autenticado #btnAbrirAuth {
     RESUMO DAS VENDAS
   </summary>
    <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+ <div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
     <div class="field">
       <label>Escolha o mês</label>
@@ -906,7 +935,11 @@ body.vende-autenticado #btnAbrirAuth {
 <details class="panel report-collapse">
   <summary class="report-heading comparativo">COMPARATIVO DE VENDAS</summary>
 <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+  <div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
   <div class="sub">
     Analise seus resultados gerais, por cidade ou por cliente.
@@ -947,7 +980,11 @@ body.vende-autenticado #btnAbrirAuth {
     <details class="panel report-collapse">
     <summary class="report-heading cidades">DESEMPENHO POR CIDADE</summary>
       <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+<div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
     <div id="reportCityTabs" class="switch"></div>
       <div id="cityReport" class="client-list"></div>
@@ -956,7 +993,11 @@ body.vende-autenticado #btnAbrirAuth {
  <details class="panel report-collapse">
 <summary class="report-heading resultados">ANÁLISE DOS RESULTADOS</summary>
    <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+<div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
       <div id="reportInsights"></div>
   </details>
@@ -964,7 +1005,11 @@ body.vende-autenticado #btnAbrirAuth {
 <details class="panel report-collapse">
   <summary class="report-heading detalhado">ANÁLISE DETALHADA DE VENDAS</summary>
   <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+ <div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
   <div class="sub">Consulte resultados por cliente, cidade e período.</div>
 
@@ -1023,7 +1068,11 @@ body.vende-autenticado #btnAbrirAuth {
 <details class="panel report-collapse">
   <summary class="report-heading maiores">MAIORES E MENORES VENDAS</summary>
   <button type="button" class="btn-export-panel" data-export-panel>
-  EXPORTAR CSV
+ <div class="report-export-actions">
+  <button type="button" data-export-format="excel">EXCEL</button>
+  <button type="button" data-export-format="pdf">PDF</button>
+  <button type="button" data-export-format="whatsapp">WHATSAPP</button>
+</div>
 </button>
 
   <div class="sub">
@@ -1203,7 +1252,8 @@ body.vende-autenticado #btnAbrirAuth {
     </button>
   </div>
 </div>
-<script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script>
 
 const VAPID_PUBLIC_KEY = 'BKB3Uam4MgMDokKUsnS6ZzaiwLs1x4oniGguMmJww2S7mKkx_AWeFZNJqEgi-pNZfI4R39ohzuIXHJ4J5EtOyxg';
 function converterChaveVapid(chave) {
@@ -3553,50 +3603,128 @@ function renderSalesRanking() {
       `).join('')
     : '<div class="empty">Nenhum cliente encontrado nesta análise.</div>';
 }
-  function exportReportPanel(button) {
-  const panel = button.closest('details.report-collapse');
-  if (!panel) return;
+  
 
-  const titulo = panel.querySelector('summary').textContent.trim();
+function exportarPainel(button, formato) {
+  const painel = button.closest('details.report-collapse');
+  if (!painel) return;
 
-  const linhasTexto = panel.innerText
-    .split('\n')
-    .map(x => x.trim())
-    .filter(x => x && x !== 'EXPORTAR CSV' && x !== '+' && x !== '−');
+  const titulo = painel.querySelector('summary').innerText.trim();
 
-  const linhas = [
-    ['Relatório', titulo],
-    ['Informação']
-  ];
+  const conteudo = [...painel.querySelectorAll(
+    ':scope > div, :scope > p, :scope > article'
+  )]
+    .map(el => el.innerText.trim())
+    .filter(Boolean)
+    .join('\n\n');
 
-  linhasTexto.forEach(x => linhas.push([x]));
+  const texto = conteudo || painel.innerText;
 
-  const csv = '\uFEFF' + linhas.map(l =>
-    l.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')
-  ).join('\r\n');
+  const nome = 'VENDE-Relatorio-' +
+    titulo.normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '-');
 
-  const blob = new Blob([csv], {
-    type: 'text/csv;charset=utf-8;'
+  if (formato === 'excel') {
+    const csv = '\uFEFF' +
+      [['Relatório', titulo], ['Conteúdo', texto]]
+      .map(l => l.map(v =>
+        '"' + String(v).replace(/"/g, '""') + '"'
+      ).join(';')).join('\r\n');
+
+    const blob = new Blob([csv], {
+      type: 'text/csv;charset=utf-8;'
+    });
+
+    baixarArquivo(blob, nome + '.csv');
+    return;
+  }
+
+  if (!window.jspdf?.jsPDF) {
+    alert('Biblioteca PDF não carregada. Atualize a página.');
+    return;
+  }
+
+  const pdf = new window.jspdf.jsPDF();
+  const largura = pdf.internal.pageSize.getWidth();
+  const altura = pdf.internal.pageSize.getHeight();
+
+  pdf.setFillColor(23, 40, 61);
+  pdf.rect(0, 0, largura, 32, 'F');
+
+  pdf.setTextColor(255, 255, 255);
+  pdf.setFontSize(17);
+  pdf.text('VENDE+ | RELATÓRIO', 15, 14);
+  pdf.setFontSize(11);
+  pdf.text(titulo, 15, 24);
+
+  pdf.setTextColor(35, 45, 60);
+  pdf.setFontSize(10);
+
+  const linhas = pdf.splitTextToSize(texto, largura - 30);
+  let y = 42;
+
+  linhas.forEach(linha => {
+    if (y > altura - 18) {
+      pdf.addPage();
+      y = 20;
+    }
+    pdf.text(linha, 15, y);
+    y += 6;
   });
 
+  const blob = pdf.output('blob');
+  const arquivo = new File(
+    [blob], nome + '.pdf', { type: 'application/pdf' }
+  );
+
+  if (formato === 'pdf') {
+    baixarArquivo(blob, nome + '.pdf');
+    return;
+  }
+
+  if (navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [arquivo] })) {
+    navigator.share({
+      title: titulo,
+      text: 'Relatório VENDE+',
+      files: [arquivo]
+    }).catch(erro => {
+      if (erro.name !== 'AbortError') {
+        alert('Não foi possível compartilhar o PDF.');
+      }
+    });
+  } else {
+    baixarArquivo(blob, nome + '.pdf');
+    window.open(
+      'https://wa.me/?text=' +
+      encodeURIComponent('Segue o relatório ' + titulo + ' do VENDE+. Anexe o PDF baixado.'),
+      '_blank'
+    );
+  }
+}
+
+function baixarArquivo(blob, nome) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-
   link.href = url;
-  link.download = 'VENDE-Relatorio.csv';
+  link.download = nome;
+  document.body.appendChild(link);
   link.click();
-
-  URL.revokeObjectURL(url);
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 document.addEventListener('click', function(event) {
-  const botao = event.target.closest('[data-export-panel]');
+  const botao = event.target.closest('[data-export-format]');
   if (!botao) return;
 
   event.preventDefault();
   event.stopPropagation();
-  exportReportPanel(botao);
+
+  exportarPainel(botao, botao.dataset.exportFormat);
 });
+
   function exportMonthlyReport(){
   const key=$('reportMonth').value||monthKey();
 
