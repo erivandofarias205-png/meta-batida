@@ -3598,14 +3598,16 @@ function exportarPainel(button, formato) {
 
   const titulo = painel.querySelector('summary').innerText.trim();
 
-  const texto = painel.innerText
-  .split('\n')
+  const elementos = Array.from(painel.children)
+  .filter(el =>
+    !el.matches('summary, .report-export-actions')
+  );
+
+const texto = elementos
+  .map(el => el.innerText || el.textContent)
   .map(x => x.trim())
-  .filter(x =>
-    x &&
-    !['EXCEL', 'PDF', 'WHATSAPP', '+', '−'].includes(x)
-  )
-  .join('\n');
+  .filter(Boolean)
+  .join('\n\n');
 
   const nome = 'VENDE-Relatorio-' +
     titulo.normalize('NFD')
