@@ -499,36 +499,46 @@ footer{text-align:center;color:#98a2b3;font-size:11px;padding:28px 10px}
   <button data-page="clients">Clientes</button><button class="active" data-page="visits">Visitas</button><button data-page="goals">Metas</button><button data-page="reports">Relatórios</button>
  </nav>
 
-<div class="panel" id="painelNotificacoes" style="margin:12px 0">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-    <h3 style="margin:0">🔔 Notificações VENDE+</h3>
-    <span id="contadorNotificacoes" style="background:#e7b84b;color:#101b2a;padding:5px 10px;border-radius:20px;font-weight:800">0</span>
-  </div>
-  
-<div style="display:flex;gap:8px;align-items:center;margin-top:12px">
-  <button
-    type="button"
-    id="btnAtivarPush"
-    class="btn gold"
-    style="flex:1">
-    🔔 ATIVAR NOTIFICAÇÕES
-  </button>
+
+<div class="panel" id="painelNotificacoes" style="margin:12px 0;padding:12px">
 
   <button
     type="button"
-    id="btnDesativarPush"
-    class="btn light"
-    style="flex:1">
-    DESATIVAR
+    id="btnToggleNotificacoes"
+    onclick="togglePainelNotificacoes()"
+    style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-radius:10px;padding:13px 16px;background:#263b52;color:white;font-weight:800;cursor:pointer">
+
+    <span>🔔 NOTIFICAÇÕES VENDE+</span>
+
+    <span style="display:flex;align-items:center;gap:10px">
+      <span id="contadorNotificacoes"
+        style="background:#e7b84b;color:#101b2a;padding:5px 10px;border-radius:20px;font-weight:800">
+        0
+      </span>
+      <span id="setaNotificacoes">▼</span>
+    </span>
   </button>
-</div>
 
-<div id="statusPush" class="sub" style="margin-top:8px">
-  Ative para receber avisos de metas neste aparelho.
-</div>
+  <div id="conteudoNotificacoes" style="display:none;margin-top:12px">
 
-  <div id="listaNotificacoes" class="sub" style="margin-top:12px">
-    Nenhuma notificação no momento.
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" id="btnAtivarPush" class="btn gold" style="flex:1">
+        🔔 ATIVAR NOTIFICAÇÕES
+      </button>
+
+      <button type="button" id="btnDesativarPush" class="btn light" style="flex:1">
+        DESATIVAR
+      </button>
+    </div>
+
+    <div id="statusPush" class="sub" style="margin-top:8px">
+      Ative para receber avisos de metas neste aparelho.
+    </div>
+
+    <div id="listaNotificacoes" class="sub" style="margin-top:12px">
+      Nenhuma notificação no momento.
+    </div>
+
   </div>
 </div>
 
@@ -1195,6 +1205,17 @@ function renderNotificacoes() {
 
   const pendentes = db.notifications.filter(n => !n.lida);
   contador.textContent = pendentes.length;
+  const botaoNotificacoes = $('btnToggleNotificacoes');
+
+if (botaoNotificacoes) {
+  botaoNotificacoes.style.background =
+    pendentes.length > 0 ? '#b93636' : '#263b52';
+
+  botaoNotificacoes.style.color = '#ffffff';
+
+  contador.style.background =
+    pendentes.length > 0 ? '#f2c14e' : '#dce3eb';
+}
 
   if (!db.notifications.length) {
     lista.textContent = 'Nenhuma notificação no momento.';
@@ -1211,6 +1232,18 @@ function renderNotificacoes() {
       `}
     </div>
   `).join('');
+}
+
+function togglePainelNotificacoes() {
+  const conteudo = $('conteudoNotificacoes');
+  const seta = $('setaNotificacoes');
+
+  if (!conteudo) return;
+
+  const estaAberto = conteudo.style.display !== 'none';
+
+  conteudo.style.display = estaAberto ? 'none' : 'block';
+  seta.textContent = estaAberto ? '▼' : '▲';
 }
 
 function gerarAlertasMeta70() {
