@@ -858,7 +858,7 @@ body.vende-autenticado #btnAbrirAuth {
     <h3>Meta mensal do vendedor</h3>
     <div class="field">
       <label>Quanto você deseja vender neste mês? (R$)</label>
-      <input id="goalInput" type="number" min="1" step="0.01" placeholder="Ex.: 100000">
+<input id="goalInput" type="text" inputmode="numeric" value="0,00" placeholder="0,00">
     </div>
     <button class="btn gold" id="saveGoal">Salvar meta mensal</button>
   </div>
@@ -1124,7 +1124,9 @@ body.vende-autenticado #btnAbrirAuth {
 </footer>
 
 </main>
-<div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" placeholder="Ex.: 2500"></div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
+<div class="modal-back" id="saleModal"><div class="modal"><div class="modal-head"><h3>Registrar venda</h3><button class="close" data-close="saleModal">✕</button></div><p id="saleClientName" class="sub"></p><div class="field"><label>Valor da venda (R$)</label>
+<input id="saleAmount" type="text" inputmode="numeric" value="0,00" placeholder="0,00">
+</div><button class="btn" id="confirmSale" style="width:100%">Adicionar venda</button></div></div>
 
 
 <div class="modal-back" id="clientModal">
@@ -1226,7 +1228,7 @@ body.vende-autenticado #btnAbrirAuth {
 
       <div class="field">
         <label>Meta mensal (R$)</label>
-        <input id="clientGoal" type="number" min="0" step="0.01" placeholder="0,00">
+        <input id="clientGoal" type="text" inputmode="numeric" value="0,00" placeholder="0,00">
       <div class="field">
   <label>Quantidade de visitas no mês</label>
   <input id="clientVisitsPerMonth" type="number" min="1" max="31" step="1" placeholder="Ex.: 2">
@@ -1408,6 +1410,38 @@ if (botaoDesativarPush) {
 const $=id=>document.getElementById(id);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    // MÁSCARA AUTOMÁTICA DE VALORES EM REAIS
+function formatarMoedaInput(valor) {
+  const digitos = String(valor || '').replace(/\D/g, '');
+  const centavos = Number(digitos || 0) / 100;
+
+  return centavos.toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function lerMoedaInput(id) {
+  const valor = $(id).value.replace(/\D/g, '');
+  return Number(valor || 0) / 100;
+}
+
+function ativarMascaraMoeda(id) {
+  const campo = $(id);
+  if (!campo) return;
+
+  campo.type = 'text';
+  campo.inputMode = 'numeric';
+  campo.value = '0,00';
+
+  campo.addEventListener('input', () => {
+    campo.value = formatarMoedaInput(campo.value);
+  });
+}
+
+ativarMascaraMoeda('saleAmount');
+ativarMascaraMoeda('goalInput');
+ativarMascaraMoeda('clientGoal');
 const read=()=>{try{return JSON.parse(localStorage.getItem('vendeMaisData'))||{clients:[],visits:[],goal:0}}catch(e){return {clients:[],visits:[],goal:0}}};
 let db={
   clients:[],
@@ -2872,7 +2906,7 @@ function renderPeriodGoals(){
 function renderGoals(){
   const items=periodGoalItems();
 
-  $('goalInput').value=db.goal;
+$('goalInput').value=formatarMoedaInput(Math.round((Number(db.goal)||0)*100));
   $('periodGoalCards').innerHTML=items.map(periodCard).join('');
 
   const clientesAtivos=db.clients.filter(c=>c.status==='active');
@@ -3878,7 +3912,7 @@ window.openSale = id => {
 };
 if($('comparisonPeriod')) $('comparisonPeriod').onchange=renderComparison;
 if($('saveGoal')) $('saveGoal').onclick=()=>{
- const value=Number($('goalInput').value);
+ const value=lerMoedaInput('goalInput');
  if(!Number.isFinite(value)||value<=0){alert('Informe uma meta mensal maior que zero.');return}
  db.goal=value;save();alert('Meta mensal atualizada. As metas diária, semanal e quinzenal foram recalculadas.');
 };
@@ -3887,8 +3921,8 @@ if($('saveGoal')) $('saveGoal').onclick=()=>{
 $('confirmSale').onclick = async () => {
   const botao = $('confirmSale');
   const c = db.clients.find(x => x.id === saleTarget);
-  const amount = Number($('saleAmount').value);
-
+  const amount = lerMoedaInput('saleAmount');
+  
   if (!c || !Number.isFinite(amount) || amount <= 0) {
     alert('Informe um valor de venda válido.');
     return;
@@ -4079,7 +4113,7 @@ $('clientInscricaoEstadual').value = c.inscricaoEstadual || '';
   $('clientCnpj').value = c.cnpj || '';
   $('clientPhone').value = c.phone || '';
   $('clientEmail').value = c.email || '';
-  $('clientGoal').value = currentGoal(c);
+$('clientGoal').value = formatarMoedaInput(Math.round(currentGoal(c)*100));
 $('clientVisitsPerMonth').value = c.visitsPerMonth || 1;
 
   $('saveClientDetails').textContent =
@@ -4141,8 +4175,8 @@ c.city = city;
   if (!Array.isArray(c.sales)) c.sales = [];
   if (!c.monthGoals) c.monthGoals = {};
 
-      const goal = Number($('clientGoal').value) || 0;
-const visitsPerMonth = Number($('clientVisitsPerMonth').value) || 1;
+const goal = lerMoedaInput('clientGoal');
+  const visitsPerMonth = Number($('clientVisitsPerMonth').value) || 1;
 if (!Number.isInteger(visitsPerMonth) || visitsPerMonth < 1 || visitsPerMonth > 31) {
   alert('Informe uma quantidade de visitas entre 1 e 31.');
   return;
